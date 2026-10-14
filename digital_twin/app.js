@@ -49,7 +49,7 @@ let toastTimer;
 function toast(text) { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 4200); }
 async function request(action, extra = {}) {
   const response = await fetch('/api/action', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Studio-Token': token}, body: JSON.stringify({action, ...extra}), signal: AbortSignal.timeout(5000)});
-  const result = await response.json(); if (!response.ok) {if(response.status===403){sessionAuthorized=false;online=false;update();}throw Error(result.error || 'Controller unavailable');}
+  const result = await response.json(); if (!response.ok) {if(response.status===403){sessionAuthorized=false;online=false;update();claimSession();}throw Error(result.error || 'Controller unavailable');}
   sessionAuthorized=true;
   state = result; online = true; update(); return result;
 }
@@ -69,32 +69,33 @@ async function poll() {
   try {
     const r = await fetch('/api/state', {headers: {'X-Studio-Token': requestToken}, cache: 'no-store', signal: AbortSignal.timeout(1500)});
     if(requestToken!==token){setTimeout(poll,0);return;}
-    if (!r.ok) {if(r.status===403)sessionAuthorized=false;throw Error('Open Studio from its launcher to control the robot.');}
+    if (!r.ok) {if(r.status===403){sessionAuthorized=false;claimSession();}throw Error('Open Studio from its launcher to control the robot.');}
     sessionAuthorized=true;
     state = await r.json(); online = true; pollFailures = 0; if (state.busy && preview) setMode(false); update();
-  } catch (e) { if(requestToken!==token){setTimeout(poll,0);return;} online = false; pollFailures++; if (pollFailures === 1 || pollFailures % 25 === 0) update(); $('status').textContent = !sessionAuthorized ? 'Restore control session using a one-time pairing code.' : 'Controller connection lost. Robot controls are disabled.'; }
+  } catch (e) { if(requestToken!==token){setTimeout(poll,0);return;} online = false; pollFailures++; if (pollFailures === 1 || pollFailures % 25 === 0) update(); $('status').textContent = !sessionAuthorized ? 'Connecting to the studio… If this persists, start LAUNCH_ARM_DESKTOP.bat.' : 'Controller connection lost. Robot controls are disabled.'; }
   setTimeout(poll, online ? 80 : 800);
 }
-$('pairSessionForm').onsubmit=async e=>{
-  e.preventDefault();
-  const code=$('pairSessionCode').value.trim();
-  if(!/^[0-9]{8}$/.test(code))return;
-  $('pairSessionSubmit').disabled=true;
-  try{
-    const response=await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code}),signal:AbortSignal.timeout(5000)});
-    const result=await response.json();
-    if(!response.ok)throw Error(result.error||'Pairing failed.');
-    token=result.token;
-    sessionStorage.setItem('studio-token',token);
-    heartbeatWorker.postMessage({token});
-    sessionAuthorized=true;
-    $('pairSessionCode').value='';
-    $('pairSessionStatus').textContent='Paired. Checking the controller connection…';
-    setFull(false);setTab('control');
-    toast('Control session restored. Servo outputs have not been changed.');
-  }catch(error){$('pairSessionStatus').textContent=error.message;}
-  finally{$('pairSessionSubmit').disabled=false;}
-};
+// A tab opened at the studio's own address gets the session token from the server
+// (same-origin only). Also recovers after a studio restart issues a new token.
+let claiming=null, lastClaim=0;
+function claimSession(){
+  if(claiming||Date.now()-lastClaim<2000)return claiming;
+  lastClaim=Date.now();
+  claiming=(async()=>{
+    try{
+      const response=await fetch('/api/session',{method:'POST',signal:AbortSignal.timeout(3000)});
+      if(!response.ok)return false;
+      token=(await response.json()).token;
+      sessionStorage.setItem('studio-token',token);
+      heartbeatWorker.postMessage({token});
+      sessionAuthorized=true;
+      return true;
+    }catch{return false;}
+    finally{claiming=null;}
+  })();
+  return claiming;
+}
+if(!token)claimSession();
 
 // ── Stage, twin, spares ─────────────────────────────────────────────────────
 const stage = new Stage($('viewport'));
@@ -535,7 +536,6 @@ function update() {
   // Joint card
   const spec = sliderSpec(selected), value = currentValue(selected), wired = i >= 0;
   const access=controlAccess({authorized:sessionAuthorized,online,preview,ready:state.ready,wired,enabled:wired&&state.enabled[i],playing:!!state.playing});
-  $('controlSessionNotice').hidden=sessionAuthorized;
   $('immControlStatus').textContent=access.message;
   $('calibrationStatus').textContent=access.message;
   if(document.activeElement!==$('calibrationJoint'))$('calibrationJoint').value=wired?selected:'';

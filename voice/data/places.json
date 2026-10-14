@@ -1,0 +1,138 @@
+{
+  "_help": "Each place becomes its own intent. Add names people actually say (Tamil, English, Tanglish). 'reply' is spoken exactly as written. Only add directions you have verified.",
+  "question_templates": {
+    "en": [
+      "where is the {p}",
+      "where is {p}",
+      "where's the {p}",
+      "how do i go to the {p}",
+      "how to reach {p}",
+      "show me the way to {p}",
+      "can you take me to the {p}",
+      "i want to go to the {p}",
+      "{p} where",
+      "which floor is the {p}",
+      "directions to the {p}",
+      "where can i find the {p}",
+      "guide me to the {p}",
+      "tell me the way to {p}",
+      "i am looking for the {p}",
+      "excuse me where is the {p}",
+      "{p} please"
+    ],
+    "ta": [
+      "{p} எங்க இருக்கு",
+      "{p} எங்கே இருக்கிறது",
+      "{p}க்கு எப்படி போறது",
+      "{p} எந்த மாடியில இருக்கு",
+      "{p}க்கு வழி சொல்லுங்க",
+      "{p} போகணும்",
+      "{p} எங்க",
+      "{p}க்கு போக வழி என்ன",
+      "{p} எந்த பக்கம்",
+      "{p} எங்க இருக்குன்னு சொல்லுங்க",
+      "நான் {p}க்கு போகணும்",
+      "{p} எங்கே இருக்கு",
+      "{p} இங்க இருக்கு",
+      "{p}ங்க",
+      "{p} எங்கே"
+    ],
+    "tanglish": [
+      "{p} enga irukku",
+      "{p} ku epdi poradhu",
+      "{p} entha floor",
+      "{p} ku vazhi sollunga",
+      "{p} poganum",
+      "{p} enga",
+      "{p} entha pakkam",
+      "naan {p} ku poganum",
+      "{p} enga irukkunu sollunga"
+    ],
+    "en_simple": [
+      "where {p}",
+      "{p} where",
+      "{p} where is",
+      "{p} is where",
+      "{p} is where only",
+      "me go {p}",
+      "i want go {p}",
+      "i need go {p}",
+      "how go {p}",
+      "how to go {p}",
+      "which way {p}",
+      "tell way {p}",
+      "{p} which floor",
+      "{p} which side",
+      "{p} how to go",
+      "please tell {p} way",
+      "i am want to go {p}",
+      "way for {p}",
+      "{p} i want go",
+      "show {p}",
+      "take me {p}",
+      "{p} going how",
+      "tell the way to {p} na"
+    ]
+  },
+  "places": {
+    "boss_cabin": {
+      "names": {
+        "en": [
+          "boss cabin",
+          "boss's cabin",
+          "boss room",
+          "boss office",
+          "boss's office"
+        ],
+        "ta": [
+          "பாஸ் கேபின்",
+          "பாஸ் ரூம்",
+          "பாஸ் ஆபீஸ்",
+          "பாஸ் அறை",
+          "முதலாளி அறை",
+          "பாஸ்கேபின்",
+          "பாஸ் கே பின்",
+          "பாஸ்கே பின்",
+          "கேபின்",
+          "கேப்ப",
+          "பாஸ் ஆஃபீஸ்"
+        ],
+        "tanglish": [
+          "boss cabin",
+          "boss room",
+          "boss office"
+        ],
+        "en_simple": [
+          "boss cabin",
+          "boss room",
+          "boss",
+          "boss place",
+          "big boss room",
+          "boss sitting place"
+        ]
+      },
+      "aliases_to_confirm": [
+        "MD cabin",
+        "CEO cabin",
+        "director cabin",
+        "sir's cabin"
+      ],
+      "label": {
+        "en": "the boss cabin",
+        "ta": "பாஸ் கேபின்"
+      },
+      "gesture": "point_ahead",
+      "tone": "enthusiastic",
+      "reply": {
+        "en": [
+          "The boss cabin is on the third floor. Once you enter the office, just look straight ahead. The boss cabin is right in front of you.",
+          "Head up to the third floor! Walk into the office and keep looking straight. You will see the boss cabin directly ahead."
+        ],
+        "ta": [
+          "பாஸ் கேபின் மூன்றாவது மாடியில இருக்கு. ஆபீஸ் உள்ள நுழைஞ்சதும் நேரா பாருங்க. எதிர்லயே பாஸ் கேபின் இருக்கு.",
+          "மூன்றாவது மாடிக்கு போங்க! ஆபீஸுக்குள்ள போனதும் நேரா பாருங்க. நேர் எதிரே தான் பாஸ் கேபின்."
+        ]
+      }
+    }
+  }
+}

@@ -25,6 +25,7 @@
  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></symbol>
  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
 </svg>
 
@@ -35,6 +36,7 @@
   <button role="tab" data-tab="inspect" aria-selected="false"><svg class="icon"><use href="#i-ruler"/></svg><span class="t">Inspect</span></button>
   <button role="tab" data-tab="spares" aria-selected="false"><svg class="icon"><use href="#i-box"/></svg><span class="t">Spares</span></button>
   <button role="tab" data-tab="motion" aria-selected="false"><svg class="icon"><use href="#i-play"/></svg><span class="t">Motion</span></button>
+  <button role="tab" data-tab="voice" aria-selected="false"><svg class="icon"><use href="#i-mic"/></svg><span class="t">Voice</span></button>
  </nav>
  <div class="top-right">
   <div class="segmented" role="group" aria-label="Mode"><button id="modePreview" aria-pressed="true">Preview</button><button id="modeRobot" aria-pressed="false">Robot</button></div>
@@ -49,13 +51,6 @@
   <div id="viewport">
    <div id="loading" role="status"><strong>Assembling your InMoov</strong><div class="progress"><i id="loadBar"></i></div><small class="muted" id="loadText">Loading Gael Langevin's original VinMoov assembly…</small><button id="retryView" hidden>Reload 3D view</button></div>
    <div id="renderStatus" class="glass render-status" role="status" hidden></div>
-   <div id="controlSessionNotice" class="glass control-session-notice" hidden>
-    <strong>Restore control session</strong>
-    <p>This tab needs pairing before it can control the Nano. Enter a one-time code, or run PAIR_ARM_CALIBRATOR.bat to generate one.</p>
-    <form id="pairSessionForm"><label for="pairSessionCode">Eight-digit pairing code</label><div class="btn-row"><input id="pairSessionCode" type="text" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="off" required><button id="pairSessionSubmit" class="primary" type="submit">Restore control</button></div></form>
-    <p id="pairSessionStatus" role="status">Pairing restores access; it does not move or enable servos.</p>
-   </div>
-
    <div class="hud hud-tl std-only">
     <div class="hud-title"><span id="sceneTitle">InMoov · 1 : 1 digital twin</span><span class="chip accent" id="modeChip">Preview · no hardware</span></div>
     <div class="hud-sub" id="sceneSub">Genuine VinMoov assembly · 1698 mm · drag to orbit, scroll to zoom, click a part</div>
@@ -249,6 +244,33 @@
     <label class="switch">Loop playback<input type="checkbox" id="loop"></label>
    </section>
   </div>
+
+  <!-- VOICE -->
+  <div data-panel="voice" hidden>
+   <section class="panel-section">
+    <div class="eyebrow">Mani · Tamil + English</div><h2>Talk to Mani</h2>
+    <p class="muted">Say <b>“Hey Mani”</b> or <b>“ஹே மணி”</b>, then ask. Follow-up questions need no wake word for 15 seconds.</p>
+    <div class="voice-status"><span class="chip" id="voiceState">Off</span><span class="chip accent" id="voiceAwake" hidden>Listening for you</span></div>
+    <div class="voice-meter" aria-hidden="true"><i id="voiceLevel"></i></div>
+    <div class="btn-row"><button id="voiceStart" class="primary">Start Mani</button><button id="voiceStop">Stop</button></div>
+    <div class="btn-row"><label class="switch">Microphone<input id="voiceMic" type="checkbox"></label><button id="voiceHush">Hush</button></div>
+    <p id="voiceStatus" class="readout" role="status">Mani is off.</p>
+    <p class="muted voice-safety">Voice never moves servos. Gestures Mani would make are shown as labels only.</p>
+   </section>
+   <section class="panel-section">
+    <h3>Conversation</h3>
+    <div id="voiceLog" class="voice-log" aria-live="polite"><p class="muted">Nothing yet.</p></div>
+    <form id="voiceForm" class="voice-form"><input id="voiceText" type="text" maxlength="300" autocomplete="off" placeholder="Type to Mani (Tamil or English)" aria-label="Type to Mani"><button class="primary" type="submit">Send</button></form>
+   </section>
+   <section class="panel-section">
+    <h3>Try asking</h3>
+    <div class="voice-try" id="voiceTry">
+     <button>Where is the boss cabin?</button><button>பாஸ் கேபின் எங்க இருக்கு?</button><button>boss cabin enga irukku</button>
+     <button>Me want go boss room</button><button>இப்போ மணி என்ன</button><button>Who are you?</button>
+     <button>Tell me a joke</button><button>Which party do you support?</button>
+    </div>
+   </section>
+  </div>
  </aside>
 </main>
 
@@ -285,5 +307,6 @@ addEventListener('error',e=>{
 },true);
 </script>
 <script type="module" src="app.js?v=render-recovery-20261009"></script>
+<script type="module" src="voice.js?v=voice-20261014"></script>
 </body>
 </html>

@@ -1,0 +1,8 @@
+vosk
+faster-whisper
+sounddevice
+numpy
+webrtcvad-wheels
+piper-tts
+onnx-asr
+onnxruntime

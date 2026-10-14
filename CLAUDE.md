@@ -8,7 +8,7 @@ Physical robot-arm controller (Arduino Nano V8 firmware, 8 servos on D2–D9) wi
    ask the user to install it from python.org (tick tcl/tk and Add to PATH). pyserial is vendored in `.runtime-packages/`.
 2. Restore the JS deps: `cd digital_twin && npm.cmd ci --ignore-scripts --no-audit --no-fund`. Requires Node 18+.
    The page imports `./node_modules/three`, so the 3D view is blank without this step.
-3. Run the tests (no hardware): `python -m unittest test_calibrator_motion test_arm_desktop test_twin_server test_session_pairing`
+3. Run the tests (no hardware): `python -m unittest test_calibrator_motion test_arm_desktop test_twin_server test_session_access test_voice test_voice_bridge`
    with `PYTHONPATH=.runtime-packages` if pyserial isn't installed globally.
 4. Offer to create a Desktop shortcut `.bat` that `call`s the repo's `LAUNCH_ARM_DESKTOP.bat` by absolute path.
    Never copy the launcher itself, because it needs `launch_studio.ps1` beside it.

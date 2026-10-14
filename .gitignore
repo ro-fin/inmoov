@@ -15,3 +15,8 @@ studio-error.log
 # Playwright / dev output
 digital_twin/test-results/
 digital_twin/playwright-report/
+
+# Voice stack: recreate with SETUP_VOICE.ps1
+.venv-voice/
+models/
+.eval-tmp/

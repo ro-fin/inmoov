@@ -1,4 +1,4 @@
-param([switch]$NoBrowser, [switch]$PairOnly)
+param([switch]$NoBrowser)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $localPackages = Join-Path $PSScriptRoot '.runtime-packages'
@@ -46,11 +46,6 @@ if (-not $readyStudio) {
         $readyStudio = Get-ReadyStudio
     }
     if (-not $readyStudio) { throw 'Studio did not become ready. See studio-error.log.' }
-}
-if ($PairOnly) {
-    & $studioPython (Join-Path $PSScriptRoot 'pair_studio.py')
-    if ($LASTEXITCODE -ne 0) { throw 'Could not create a Studio pairing code.' }
-    return
 }
 if (-not $NoBrowser) {
     & $studioPython (Join-Path $PSScriptRoot 'open_studio.py')

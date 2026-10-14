@@ -14,7 +14,7 @@ import tkinter as tk
 
 from arm_desktop import App, NAMES, SESSION, PIN_INDEX, validate
 from calibrator_motion import GestureRun, GESTURE_NAMES, safety_rules, PINS as MOTION_PINS, apply_safety
-from session_pairing import PairingCodes
+from voice_bridge import VoiceBridge
 
 ROOT = Path(__file__).parent
 WEB = ROOT / 'digital_twin'
@@ -329,7 +329,8 @@ class StudioServer(ThreadingHTTPServer):
     # Browser module/model requests arrive in bursts, sometimes from several tabs.
     request_queue_size = 128
     def __init__(self, *args, **kwargs):
-        self.pairing = PairingCodes()
+        # Mani voice assistant: separate process, never touches the serial link.
+        self.voice = VoiceBridge()
         super().__init__(*args, **kwargs)
 
 
@@ -376,29 +377,36 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.json(403, dict(error='Open Studio from its launcher.'))
             self.studio.last_client = time.monotonic()
             return self.json(200, self.studio.snapshot)
+        if self.path.split('?', 1)[0] == '/api/voice':
+            if not self.authorized(): return self.json(403, dict(error='Session token required.'))
+            try:
+                after = int(self.path.partition('after=')[2] or 0)
+            except ValueError:
+                after = 0
+            return self.json(200, self.server.voice.snapshot(after))
         if self.path.startswith('/api/'):
             return self.json(404, dict(error='Unknown route.'))
         return super().do_GET()
 
     def do_POST(self):
-        if self.path == '/api/pair':
+        if self.path == '/api/session':
+            # The studio's own page receives the session token automatically. Browsers always
+            # send Origin on POST, so pages from any other site (or a rebound DNS name) are refused.
             origin = f'http://127.0.0.1:{self.server.server_address[1]}'
             if self.headers.get('Host') != origin[7:] or self.headers.get('Origin') != origin:
-                return self.json(403, dict(error='Pair from the local Studio page.'))
-            try:
-                length = int(self.headers.get('Content-Length', 0))
-                if not 0 < length <= 1024: raise ValueError()
-                body = json.loads(self.rfile.read(length))
-                if not isinstance(body, dict): raise ValueError()
-            except (ValueError, json.JSONDecodeError):
-                return self.json(400, dict(error='Enter the eight-digit pairing code.'))
-            if not self.server.pairing.redeem(body.get('code')):
-                return self.json(403, dict(error='Code invalid, expired or already used. Generate a new local pairing code.'))
+                return self.json(403, dict(error='Open the studio at its local address.'))
             return self.json(200, dict(token=self.token))
         if not self.authorized():
             return self.json(403, dict(error='Session token required.'))
-        if self.path == '/api/pairing-code':
-            return self.json(200, self.server.pairing.issue())
+        if self.path == '/api/voice':
+            try:
+                length = int(self.headers.get('Content-Length', 0))
+                if not 0 < length <= 4096: raise ValueError()
+                body = json.loads(self.rfile.read(length))
+                if not isinstance(body, dict): raise ValueError()
+            except (ValueError, json.JSONDecodeError):
+                return self.json(400, dict(error='Invalid JSON request.'))
+            return self.json(*self.server.voice.action(body))
         if self.path != '/api/action':
             return self.json(404, dict(error='Unknown route.'))
         try:
@@ -456,6 +464,7 @@ def main():
         root.mainloop()
     finally:
         studio.link.close()
+        server.voice.stop()
         server.shutdown()
 
 
