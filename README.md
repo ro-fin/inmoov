@@ -2,7 +2,10 @@
 
 # RoboAttis Lab InMoov servo calibrator
 
-## Current digital-twin controller: Nano Arms V8
+## Current digital-twin controller: Nano Arms V9 (arms + torso)
+
+V9 adds torso lean on D10 (`i01.torso.topStom`) and waist rotation on D11 (`i01.torso.midStom`).
+See [NANO_V9_TORSO.md](NANO_V9_TORSO.md).
 
 Launch `LAUNCH_ARM_DESKTOP.bat`. The connected Nano uses
 `nano_arm_controller/nano_arm_controller.ino`, 115200 baud, eight arm outputs

@@ -1,3 +1,5 @@
+> **Mega 2560 update:** One Mega 2560 now handles body and fingers on D22–D45 plus the head PCA9685 on SDA20/SCL21. See `MEGA_2560_CONNECTION.md` and `mega_pinmap.json`; the older Nano details below remain for legacy hardware.
+
 # RoboAttis InMoov Studio: Full Setup & Reference
 
 This is the complete guide for moving the InMoov arm controller and digital twin to a new Windows PC.
@@ -15,7 +17,7 @@ This is the complete guide for moving the InMoov arm controller and digital twin
 | Launcher | `LAUNCH_ARM_DESKTOP.bat` → `launch_studio.ps1` | Finds Python, starts the service, waits for it, then opens Edge |
 | Studio service | `twin_server.py` (+ `arm_desktop.py`, `calibrator_motion.py`, `serial_protocol.py`, `voice_bridge.py`) | Local HTTP API at `http://127.0.0.1:8765`; owns the serial port and enforces safety |
 | Digital twin (browser UI) | `digital_twin/` (`index.html`, `app.js`, `twin.js`, `stage.js`, `motion.js`, `safety-controls.js`, `link-heartbeat.js`, `control-access.js`, …) | Three.js 3D InMoov model, calibration panel, gestures, Full view |
-| Firmware | `nano_arm_controller/nano_arm_controller.ino` | Arduino Nano **Arms V8**: 8 servo outputs on D2–D9, 115200 baud |
+| Firmware | `nano_arm_controller/nano_arm_controller.ino` | Arduino Nano **Arms V10**: 12 servo outputs on D2–D13 (arms + torso + neck), 115200 baud. Previous V9 (D2–D11) kept in `nano_arm_controller_v9/` |
 | Safety profile | `standalone_motion/left_arm_safety.json` | Tested left-arm limits, homes and gesture poses (the **source of truth**) |
 | Saved calibration | `arm_desktop_session.json` | Current pulse limits / homes / reversal for all 8 joints (+ timestamped backups) |
 | Standalone scripts | `standalone_motion/hi_loop.py`, `home_joint.py` | Gesture loop and single-joint home return without the UI |
@@ -99,13 +101,15 @@ Verify, using queries and output-off commands only (no motion):
 ```powershell
 python verify_nano_v8.py --port COM3      # writes nano_v8_verification.json
 ```
-Expected identity: `PONG,ROBOATTIS,NANO,ARMS,8,115200,D2-D9,V8`.
+Expected identity: `PONG,ROBOATTIS,NANO,ARMS,12,115200,D2-D13,V10` (V10, with neck).
+Studio and `verify_nano_v8.py` also accept the previous `PONG,ROBOATTIS,NANO,ARMS,10,115200,D2-D11,V9`; the neck
+(D12/D13) is then shown but refused ("Neck needs firmware V10"). Neck details: [NANO_V10_NECK.md](NANO_V10_NECK.md).
 
 ---
 
 ## 4. Hardware & wiring
 
-**Board:** Arduino Nano (ATmega328P), USB serial 115200 baud. D0/D1 are reserved for serial; D10+ are unused.
+**Board:** Arduino Nano (ATmega328P), USB serial 115200 baud. D0/D1 are reserved for serial; D10/D11 drive the torso (see [NANO_V9_TORSO.md](NANO_V9_TORSO.md)); D12/D13 drive the neck with firmware V10 (see [NANO_V10_NECK.md](NANO_V10_NECK.md)). D13 is also the on-board LED and blinks during the bootloader: keep servo power off while resetting or flashing.
 
 | Joint | Left arm pin | Left direction | Right arm pin | Right direction |
 |---|---|---|---|---|
@@ -113,6 +117,16 @@ Expected identity: `PONG,ROBOATTIS,NANO,ARMS,8,115200,D2-D9,V8`.
 | Rotate | **D3** | normal | **D7** | reversed |
 | Shoulder | **D4** | normal | **D8** | reversed |
 | Bicep | **D5** | normal | **D9** | reversed |
+
+| Torso joint | Pin | MyRobotLab servo | Range / rest | Pulse µs (home) |
+|---|---|---|---|---|
+| Torso lean | **D10** | `i01.torso.topStom` | 60–120° / 90° | 1163–1781 (1472) |
+| Waist rotate | **D11** | `i01.torso.midStom` | 0–180° / 90° | 544–2400 (1472) |
+
+| Neck joint (V10) | Pin | MyRobotLab servo | Range / rest | Pulse µs (home) |
+|---|---|---|---|---|
+| Neck (look up/down) | **D12** | `i01.head.neck` | 20–160° / 90° | 750–2194 (1472) |
+| Head rotate (turn left/right) | **D13** | `i01.head.rothead` | 30–150° / 90° | 853–2091 (1472) |
 
 **Servos:** 270° positional servos. The default mapping is 0° / 135° / 270° → 500 / 1500 / 2500 µs.
 Firmware clamps every pulse to 500–2500 µs.
@@ -234,13 +248,13 @@ only to its own page (same Host and Origin), so other websites still cannot cont
 
 ---
 
-## 8. Serial protocol (Nano V8, 115200 baud, newline-terminated ASCII)
+## 8. Serial protocol (Nano V10, 115200 baud, newline-terminated ASCII)
 
 | Command | Reply | Effect |
 |---|---|---|
-| `PING` | `PONG,ROBOATTIS,NANO,ARMS,8,115200,D2-D9,V8` | Identity (read-only) |
-| `VERSION` | `VERSION,ARMS,V8,270DEG,CRC16` | Read-only |
-| `STATUS` | 8 × `STATE,pin,us` (0 = off) | Read-only |
+| `PING` | `PONG,ROBOATTIS,NANO,ARMS,12,115200,D2-D13,V10` (V9: `…ARMS,10,115200,D2-D11,V9`) | Identity (read-only) |
+| `VERSION` | `VERSION,ARMS,V10,NECK,CRC16` (V9: `VERSION,ARMS,V9,TORSO,CRC16`) | Read-only |
+| `STATUS` | 12 × `STATE,pin,us` (0 = off; V9: 10) | Read-only |
 | `HEARTBEAT` | `ALIVE` | Feeds the watchdog |
 | `SET,pin,us` | `OK,pin,us` | Drive pin at 500–2500 µs |
 | `ANGLE,pin,mdeg,angAtMin,angAtMax,minUs,maxUs` | `OK,pin,us` | Angle (millidegrees) → pulse, linear |

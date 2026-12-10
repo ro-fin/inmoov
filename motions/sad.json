@@ -1,0 +1,26 @@
+{
+ "name": "sad",
+ "description": "Head pos from Head/voice/skills.py SAD pulses via (us-A)/(B-A) with HEAD_CALIBRATION_LOG.csv endpoints, clamped to 0..1. Expression held 1.6 s like skills._expression, then neutral.",
+ "duration_ms": 3200,
+ "keys": [
+  {
+   "at": 600,
+   "pose": {
+    "browLeft": 0.181,
+    "browRight": 0.167,
+    "cheekLeft": 0.25,
+    "cheekRight": 0.25
+   },
+   "ease": "inout"
+  },
+  {
+   "at": 600,
+   "hold": 1600
+  },
+  {
+   "at": 3000,
+   "home": true,
+   "ease": "inout"
+  }
+ ]
+}

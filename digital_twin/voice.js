@@ -67,15 +67,24 @@ function render(s) {
     : !s.running ? 'Mani is off.'
     : !s.ready ? 'Loading speech models (about 15 s)…'
     : s.mic ? 'Say “Hey Mani” or “ஹே மணி”.' : 'Microphone off. You can still type.';
+  // Header key: visible from every tab.
+  const key = $('maniKey');
+  key.classList.toggle('on', s.running && s.ready);
+  key.classList.toggle('starting', s.running && !s.ready);
+  key.classList.toggle('live', ['listening', 'speaking', 'thinking'].includes(s.state));
+  key.setAttribute('aria-pressed', String(!!s.running));
+  key.title = s.error || (!s.installed ? 'Voice stack not installed. Run SETUP_VOICE.ps1.' : "Turn Mani's voice on or off (Alt+M)");
+  $('maniKeyText').textContent = !s.running ? 'Mani off' : !s.ready ? 'Mani starting…'
+    : s.state === 'speaking' ? 'Mani speaking' : s.mic ? 'Mani listening' : 'Mani on · mic off';
   for (const ev of s.events || []) { addEvent(ev); lastId = Math.max(lastId, ev.id); }
 }
 
 async function poll() {
   clearTimeout(timer);
   const visible = !$('voiceLog').closest('[data-panel]').hidden;
-  try { if (visible || snapshot.running) render(await api('GET')); }
+  try { render(await api('GET')); }
   catch { /* studio offline: app.js already reports it */ }
-  timer = setTimeout(poll, visible ? 250 : 1500);
+  timer = setTimeout(poll, visible ? 250 : snapshot.running ? 600 : 1500);
 }
 
 async function act(body) {
@@ -98,5 +107,12 @@ $('voiceTry').onclick = e => {
   if (e.target.tagName !== 'BUTTON' || !snapshot.ready) return;
   act({action: 'text', text: e.target.textContent});
 };
+let busy = false;
+function toggleMani() { if (!busy) { busy = true; act({action: snapshot.running ? 'stop' : 'start'}).finally(() => busy = false); } }
+$('maniKey').onclick = toggleMani;
+addEventListener('keydown', e => {
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.repeat && e.key.toLowerCase() === 'm'
+      && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { e.preventDefault(); toggleMani(); }
+});
 document.querySelector('[data-tab="voice"]').addEventListener('click', () => setTimeout(poll, 0));
 poll();

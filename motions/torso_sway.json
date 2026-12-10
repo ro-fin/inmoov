@@ -1,0 +1,10 @@
+{
+  "name": "torso_sway",
+  "description": "Coordinated torso sway: waist command 84-96 and lean 88-92, around home 90, then return home.",
+  "duration_ms": 10000,
+  "keys": [
+    {"at": 2500, "pose": {"waist": 96, "lean": 92}},
+    {"at": 6500, "pose": {"waist": 84, "lean": 88}},
+    {"at": 10000, "home": true}
+  ]
+}

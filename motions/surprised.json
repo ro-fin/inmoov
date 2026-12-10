@@ -1,0 +1,29 @@
+{
+ "name": "surprised",
+ "description": "Head pos from Head/voice/skills.py SURPRISE pulses via (us-A)/(B-A) with HEAD_CALIBRATION_LOG.csv endpoints, clamped to 0..1 (browLeft, browRight, foreheadLeft, foreheadRight beyond the calibrated endpoint, clamped). Expression held 1.6 s like skills._expression, then neutral.",
+ "duration_ms": 3200,
+ "keys": [
+  {
+   "at": 600,
+   "pose": {
+    "eyeLeftY": 0.829,
+    "eyeRightY": 0.276,
+    "browLeft": 1.0,
+    "browRight": 1.0,
+    "jaw": 0.65,
+    "foreheadLeft": 0.0,
+    "foreheadRight": 1.0
+   },
+   "ease": "inout"
+  },
+  {
+   "at": 600,
+   "hold": 1600
+  },
+  {
+   "at": 3000,
+   "home": true,
+   "ease": "inout"
+  }
+ ]
+}

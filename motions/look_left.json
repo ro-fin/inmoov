@@ -1,0 +1,25 @@
+{
+ "name": "look_left",
+ "description": "Head pos from Head/voice/skills.py EYES_L pulses via (us-A)/(B-A) with HEAD_CALIBRATION_LOG.csv endpoints, clamped to 0..1; rothead 110 deg (home 90, within 20 deg; direction assumed until D13 is calibrated, skipped when absent). Look, hold 1.5 s, back.",
+ "duration_ms": 3600,
+ "keys": [
+  {
+   "at": 800,
+   "pose": {
+    "eyeLeftX": 0.358,
+    "eyeRightX": 0.212,
+    "rothead": 110
+   },
+   "ease": "inout"
+  },
+  {
+   "at": 800,
+   "hold": 1500
+  },
+  {
+   "at": 3300,
+   "home": true,
+   "ease": "inout"
+  }
+ ]
+}

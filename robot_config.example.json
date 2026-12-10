@@ -1,0 +1,7 @@
+{
+  "_help": "Copy to robot_config.json (gitignored). head.url = the head laptop running Head/START_HEAD_AGENT.bat; head.token = the token in Head/bridge/head_agent_config.json on that laptop.",
+  "head": {
+    "url": "http://HEAD-LAPTOP-NAME-OR-IP:8767",
+    "token": "paste-the-head-agent-token-here"
+  }
+}

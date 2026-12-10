@@ -1,0 +1,27 @@
+{
+ "name": "idle_breath",
+ "description": "Breathing: torso lean +-3 deg around home 90 and a small horizontal eye drift (+-0.04 pos).",
+ "duration_ms": 6000,
+ "keys": [
+  {
+   "at": 1500,
+   "pose": {
+    "lean": 93,
+    "eyeLeftX": 0.462,
+    "eyeRightX": 0.504
+   }
+  },
+  {
+   "at": 4000,
+   "pose": {
+    "lean": 87,
+    "eyeLeftX": 0.382,
+    "eyeRightX": 0.424
+   }
+  },
+  {
+   "at": 6000,
+   "home": true
+  }
+ ]
+}

@@ -20,6 +20,7 @@ class VoiceBridge:
     def __init__(self, command=None, history=80):
         self.command = command or [str(VENV_PYTHON), '-u', '-m', 'voice.service']
         self.proc = None
+        self.reader_thread = None
         self.lock = threading.Lock()
         self.events = collections.deque(maxlen=history)
         self.seq = 0
@@ -48,7 +49,8 @@ class VoiceBridge:
                 env={**__import__('os').environ, 'PYTHONIOENCODING': 'utf-8', 'HF_HUB_OFFLINE': '1'},
                 creationflags=flags)
             log.close()
-            threading.Thread(target=self._read, args=(self.proc,), daemon=True).start()
+            self.reader_thread = threading.Thread(target=self._read, args=(self.proc,), daemon=True)
+            self.reader_thread.start()
             return True
 
     def _read(self, proc):
@@ -101,9 +103,16 @@ class VoiceBridge:
             proc.wait(timeout)
         except subprocess.TimeoutExpired:
             proc.kill()
+            proc.wait()
+        if self.reader_thread:
+            self.reader_thread.join(timeout=1)
+        for stream in (proc.stdin, proc.stdout):
+            if stream and not stream.closed:
+                stream.close()
         with self.lock:
             if self.proc is proc:
                 self.proc = None
+                self.reader_thread = None
                 self.state, self.mic, self.ready, self.level = 'off', False, False, 0.0
 
     def snapshot(self, after=0):

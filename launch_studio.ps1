@@ -6,7 +6,8 @@ if (Test-Path -LiteralPath $localPackages) { $env:PYTHONPATH = $localPackages }
 $candidates = @(
     (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'),
     (Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe'),
-    'D:\Python314\python.exe'
+    'D:\Python314\python.exe',
+    'D:\inmoov\Python311\python.exe'
 )
 # Portable fallbacks for a fresh machine: any Python on PATH or via the py launcher.
 foreach ($name in 'python', 'python3') {
@@ -14,7 +15,8 @@ foreach ($name in 'python', 'python3') {
     if ($found -and $found.Source -notlike '*WindowsApps*') { $candidates += $found.Source }
 }
 if (Get-Command py -ErrorAction SilentlyContinue) {
-    $pyPath = & py -3 -c 'import sys; print(sys.executable)' 2>$null
+    # A broken py launcher (pointing at a deleted Python) must not stop the launch.
+    try { $pyPath = & py -3 -c 'import sys; print(sys.executable)' 2>$null } catch { $pyPath = $null }
     if ($LASTEXITCODE -eq 0 -and $pyPath) { $candidates += $pyPath.Trim() }
 }
 $studioPython = $null
@@ -30,7 +32,7 @@ function Get-ReadyStudio {
     try {
         $studioRuntime = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'studio_runtime.json') -Raw | ConvertFrom-Json
         $studioState = Invoke-RestMethod -Uri ($studioRuntime.url.Split('#')[0] + 'api/state') -Headers @{'X-Studio-Token'=$studioRuntime.token} -TimeoutSec 2
-        if ($studioState.profiles.Count -eq 8) { return $studioRuntime }
+        if ($studioState.profiles.Count -eq 12) { return $studioRuntime }   # V10 session: arms, torso, neck
     } catch { return $null }
     return $null
 }

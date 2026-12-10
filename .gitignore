@@ -20,3 +20,16 @@ digital_twin/playwright-report/
 .venv-voice/
 models/
 .eval-tmp/
+
+# Hands controller (hands/): its own MediaPipe venv, per-user settings, upstream clone kept for reference
+hands/.venv/
+hands/.mplconfig/
+hands/controller_settings.json
+hands/gesture-controller-camera/
+hands/arduino_build*/
+
+# Generated whole-robot registry (robot_registry.py); rebuilt from the calibration sources
+robot_joints.json
+
+# Per-site robot settings (head laptop address + token)
+robot_config.json

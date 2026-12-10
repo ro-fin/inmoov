@@ -1,0 +1,25 @@
+{
+ "name": "open_hands",
+ "description": "Both hands open: every finger closure 0, wrists at home 80.",
+ "duration_ms": 1400,
+ "keys": [
+  {
+   "at": 1200,
+   "pose": {
+    "rightThumb": 0,
+    "rightIndex": 0,
+    "rightMajeure": 0,
+    "rightRingFinger": 0,
+    "rightPinky": 0,
+    "leftThumb": 0,
+    "leftIndex": 0,
+    "leftMajeure": 0,
+    "leftRingFinger": 0,
+    "leftPinky": 0,
+    "rightWrist": 80,
+    "leftWrist": 80
+   },
+   "ease": "linear"
+  }
+ ]
+}

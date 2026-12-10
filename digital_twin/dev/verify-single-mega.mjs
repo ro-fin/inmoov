@@ -1,0 +1,20 @@
+import {chromium} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+
+const runtime = JSON.parse(readFileSync(new URL('../../studio_runtime.json', import.meta.url), 'utf8'));
+const browser = await chromium.launch({headless: true, executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});
+const page = await browser.newPage({viewport:{width:1280,height:900}});
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+await page.goto(runtime.url);
+await page.waitForSelector('#connectBtn');
+await page.click('#connectBtn');
+await page.waitForSelector('#connectDialog[open]');
+const visible = await page.locator('#connectNow:visible, #headConnect:visible, #fingersConnect:visible').count();
+const rows = await page.locator('.board-row b').allTextContents();
+const body = await page.locator('#bodyState').textContent();
+const fingers = await page.locator('#fingersState').textContent();
+const head = await page.locator('#headState').textContent();
+console.log(JSON.stringify({visibleConnectButtons:visible,rows,body,fingers,head,errors},null,2));
+await browser.close();
+if (visible !== 1 || rows.join('|') !== 'Head PCA9685|Mega 2560 controller|Fingers' || errors.length) process.exit(1);

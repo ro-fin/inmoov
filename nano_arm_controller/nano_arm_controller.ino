@@ -41,11 +41,16 @@ public:
   }
 } reply;
 
-// Classic ATmega328P Nano: consecutive arm channels from D2 through D9.
-// D0/D1 remain reserved for USB serial. Outputs stay off at boot.
-// Left: D2,D3,D4,D5; right: D6,D7,D8,D9. Same joint order on each side.
-constexpr uint8_t COUNT = 8;
-constexpr uint8_t PINS[COUNT] = {2, 3, 4, 5, 6, 7, 8, 9};
+// Classic ATmega328P Nano: consecutive channels from D2 through D13.
+// D0/D1 remain reserved for USB serial. D13 also drives the on-board LED and
+// blinks during the bootloader: keep servo power off while resetting/flashing.
+// Outputs stay off at boot.
+// Left arm: D2,D3,D4,D5; right arm: D6,D7,D8,D9. Same joint order on each side.
+// Torso (InMoov/MyRobotLab names): D10 = i01.torso.topStom (side lean),
+// D11 = i01.torso.midStom (waist/hip rotation).
+// Neck (V10): D12 = i01.head.neck (look up/down), D13 = i01.head.rothead (turn left/right).
+constexpr uint8_t COUNT = 12;
+constexpr uint8_t PINS[COUNT] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13};
 int8_t pinIndex(long pin) {
   for (uint8_t i=0; i<COUNT; ++i) if (PINS[i] == pin) return i;
   return -1;
@@ -53,7 +58,8 @@ int8_t pinIndex(long pin) {
 constexpr unsigned long BAUD = 115200, TIMEOUT_MS = 2000;
 constexpr uint16_t MIN_PULSE_US = 500, MAX_PULSE_US = 2500;
 // 270-degree positional servos use calibrated microseconds, never Servo.write(angle).
-// All eight servo profiles: 0 / 135 / 270 degrees -> 500 / 1500 / 2500 us.
+// Arm profiles: 0 / 135 / 270 degrees -> 500 / 1500 / 2500 us. Torso and neck profiles use
+// MyRobotLab's 180-degree servo mapping (0 / 180 degrees -> 544 / 2400 us).
 // The controller supplies these endpoints with every ANGLE command.
 Servo servos[COUNT];
 char buffer[144];
@@ -73,7 +79,7 @@ void off(uint8_t pin) {
   commandedUs[index] = 0;
 }
 void allOff() { for (uint8_t i=0; i<COUNT; ++i) off(PINS[i]); }
-void identity() { reply.println(F("PONG,ROBOATTIS,NANO,ARMS,8,115200,D2-D9,V8")); }
+void identity() { reply.println(F("PONG,ROBOATTIS,NANO,ARMS,12,115200,D2-D13,V10")); }
 void reportState() {
   for (uint8_t i=0; i<COUNT; ++i) {
     uint8_t pin = PINS[i];
@@ -94,7 +100,7 @@ bool number(char *s, long &value) {
 void process(char *line) {
   // Queries never enable outputs. No blocking reads or delay() in the loop.
   if (!strcmp(line, "PING")) { identity(); return; }
-  if (!strcmp(line, "VERSION")) { reply.println(F("VERSION,ARMS,V8,270DEG,CRC16")); return; }
+  if (!strcmp(line, "VERSION")) { reply.println(F("VERSION,ARMS,V10,NECK,CRC16")); return; }
   if (!strcmp(line, "STATUS")) { reportState(); return; }
   if (!strcmp(line, "HEARTBEAT")) { contact(); reply.println(F("ALIVE")); return; }
   if (!strcmp(line, "ALL_OFF")) { contact(); allOff(); reply.println(F("ALL_OFF")); return; }
@@ -190,7 +196,7 @@ void setup() {
   allOff();
   Serial.begin(BAUD);
   lastContact = millis();
-  Serial.println(F("BOOT,ARMS,V8"));
+  Serial.println(F("BOOT,ARMS,V10"));
 }
 void loop() {
   while (Serial.available()) {

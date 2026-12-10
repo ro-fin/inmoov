@@ -1,11 +1,11 @@
-"""Hardware V8 protocol soak; only queries and output-disable commands."""
+"""Hardware V10 (arms + torso + neck) or V9 (arms + torso) protocol soak; only queries and output-disable commands."""
 import argparse
 import json
 import statistics
 import time
 from pathlib import Path
 import serial
-from arm_desktop import IDENTITY, PINS
+from arm_desktop import FIRMWARE_PINS, IDENTITIES, IDENTITY, PINS as ALL_PINS, VERSION, VERSION_V9
 from serial_protocol import frame, parse_frame
 
 def main():
@@ -23,8 +23,12 @@ def main():
                 if line: return line
             raise TimeoutError(payload)
         assert raw('ALL_OFF')=='ALL_OFF'
-        assert raw('PING')==IDENTITY
-        assert raw('VERSION')=='VERSION,ARMS,V8,270DEG,CRC16'
+        identity=raw('PING')
+        assert identity in IDENTITIES,identity
+        firmware=IDENTITIES[identity]
+        assert raw('VERSION')==(VERSION if identity==IDENTITY else VERSION_V9)
+        # V9 has no neck channels (D12/D13); check only the pins this firmware drives.
+        PINS=tuple(pin for pin in ALL_PINS if pin in FIRMWARE_PINS[firmware])
         samples=[]
         def query(seq,payload,expected):
             start=time.perf_counter()
@@ -65,7 +69,7 @@ def main():
         dev.write(b'STATUS\n')
         states=[dev.readline().decode().strip() for _ in PINS]
         assert states==[f'STATE,{pin},0' for pin in PINS],states
-        result=dict(port=args.port,identity=IDENTITY,framedReplies=len(samples),
+        result=dict(port=args.port,identity=identity,firmware=firmware,framedReplies=len(samples),
                     stressSeconds=round(elapsed,1),outputs='all off',
                     checksumRejection='passed',duplicateAndStaleSequences='passed',
                     normalAndReversedAngles='passed',medianRoundTripMs=round(statistics.median(samples),2),

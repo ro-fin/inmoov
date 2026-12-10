@@ -1,0 +1,10 @@
+{
+  "name": "waist_sway",
+  "description": "Waist rotation: command 90 home, 98 right and 82 left, returning home. Torso must be calibrated and enabled for hardware motion.",
+  "duration_ms": 8000,
+  "keys": [
+    {"at": 2000, "pose": {"waist": 98}},
+    {"at": 5000, "pose": {"waist": 82}},
+    {"at": 8000, "home": true}
+  ]
+}

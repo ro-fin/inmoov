@@ -1,0 +1,29 @@
+{
+ "name": "nod",
+ "description": "Slight head nod on neck D12 (home 90, 80..92 deg). The neck is skipped when it is not in the registry or not enabled.",
+ "duration_ms": 2400,
+ "keys": [
+  {
+   "at": 500,
+   "pose": {
+    "neck": 80
+   }
+  },
+  {
+   "at": 1000,
+   "pose": {
+    "neck": 92
+   }
+  },
+  {
+   "at": 1500,
+   "pose": {
+    "neck": 82
+   }
+  },
+  {
+   "at": 2100,
+   "home": true
+  }
+ ]
+}

@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>InMoov Studio · RoboAttis</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="app.css">
-<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css?v=burgundy-20261118">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/","animejs":"./node_modules/animejs/lib/anime.es.js"}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -25,6 +28,7 @@
  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></symbol>
  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+ <symbol id="i-robot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16h5M3 12v3M21 12v3"/></symbol>
  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
 </svg>
@@ -32,13 +36,15 @@
 <header class="topbar">
  <a class="brand" href="./" aria-label="InMoov Studio home"><span class="brand-mark">R·</span><span><b>InMoov Studio</b><small>RoboAttis · Digital twin</small></span></a>
  <nav class="tabs" role="tablist" aria-label="Workspace">
+  <button role="tab" data-tab="robot" aria-selected="false"><svg class="icon"><use href="#i-robot"/></svg><span class="t">Robot</span></button>
   <button role="tab" data-tab="control" aria-selected="true"><svg class="icon"><use href="#i-sliders"/></svg><span class="t">Calibration</span></button>
   <button role="tab" data-tab="inspect" aria-selected="false"><svg class="icon"><use href="#i-ruler"/></svg><span class="t">Inspect</span></button>
   <button role="tab" data-tab="spares" aria-selected="false"><svg class="icon"><use href="#i-box"/></svg><span class="t">Spares</span></button>
   <button role="tab" data-tab="motion" aria-selected="false"><svg class="icon"><use href="#i-play"/></svg><span class="t">Motion</span></button>
-  <button role="tab" data-tab="voice" aria-selected="false"><svg class="icon"><use href="#i-mic"/></svg><span class="t">Voice</span></button>
+  <button role="tab" data-tab="iris" aria-selected="false"><svg class="icon"><use href="#i-mic"/></svg><span class="t">Thing</span></button>
  </nav>
  <div class="top-right">
+  <button id="irisKey" class="mani-key" type="button" title="Talk with Thing (Alt+I)"><span id="irisKeyDot" class="dot"></span><span class="t" id="irisKeyText">Thing</span><kbd>Alt+I</kbd></button>
   <div class="segmented" role="group" aria-label="Mode"><button id="modePreview" aria-pressed="true">Preview</button><button id="modeRobot" aria-pressed="false">Robot</button></div>
   <div class="link-state"><span class="dot" id="linkDot"></span><span id="linkText">Offline</span><small id="linkPort"></small><button id="connectBtn" class="primary">Connect</button></div>
   <button class="ghost" id="menuBtn" aria-label="Session and about" title="Session & about"><svg class="icon"><use href="#i-dots"/></svg></button>
@@ -51,10 +57,6 @@
   <div id="viewport">
    <div id="loading" role="status"><strong>Assembling your InMoov</strong><div class="progress"><i id="loadBar"></i></div><small class="muted" id="loadText">Loading Gael Langevin's original VinMoov assembly…</small><button id="retryView" hidden>Reload 3D view</button></div>
    <div id="renderStatus" class="glass render-status" role="status" hidden></div>
-   <div class="hud hud-tl std-only">
-    <div class="hud-title"><span id="sceneTitle">InMoov · 1 : 1 digital twin</span><span class="chip accent" id="modeChip">Preview · no hardware</span></div>
-    <div class="hud-sub" id="sceneSub">Genuine VinMoov assembly · 1698 mm · drag to orbit, scroll to zoom, click a part</div>
-   </div>
    <div class="hud hud-tr std-only">
     <button class="tool glass" id="tXray" title="See through printed shells"><svg class="icon"><use href="#i-xray"/></svg>X-ray</button>
     <button class="tool glass" id="tDims" title="Show key dimensions"><svg class="icon"><use href="#i-dim"/></svg>Dimensions</button>
@@ -84,7 +86,7 @@
     <button id="immControlsClose" class="ghost" aria-label="Hide controls">Hide controls ×</button>
     <div class="eyebrow">Touch the robot to pick a joint</div>
     <select id="immJoint" aria-label="Joint"></select>
-    <div class="btn-row"><button id="immRobotMode">Use Robot mode</button><button id="immConnect">Connect Nano</button></div>
+    <div class="btn-row"><button id="immRobotMode">Use Robot mode</button><button id="immConnect">Connect controller</button></div>
     <p id="immControlStatus" class="readout" role="status"></p>
     <div class="dial-top"><div class="big" id="immValue">0<small>°</small></div><span class="chip" id="immChip">Preview</span></div>
     <input type="range" id="immSlider" aria-label="Joint position">
@@ -100,16 +102,95 @@
 
  <aside class="panel">
   <!-- CONTROL -->
+  <div data-panel="robot" hidden>
+   <section class="panel-section rb-head">
+    <div class="rb-title"><div><div class="eyebrow">RoboAttis · whole robot</div><h2>Robot</h2></div>
+     <button id="rbStop" class="estop" type="button"><svg class="icon"><use href="#i-stop"/></svg>Stop everything</button></div>
+    <p class="muted">Hands, body, head and Thing's voice together. Studio checks every command against the calibration.</p>
+    <p id="rbOffline" class="readout warn-text" role="alert" hidden></p>
+    <p id="rbError" class="readout warn-text" hidden></p>
+    <ul class="rb-status" aria-label="Robot links">
+     <li id="rbBody"><span class="dot"></span><div><b>Body controller</b><small></small></div></li>
+     <li id="rbHands"><span class="dot"></span><div><b>Fingers on Mega</b><small></small></div></li>
+     <li id="rbHead"><span class="dot"></span><div><b>Head + voice</b><small></small></div></li>
+     <li id="rbCamera"><span class="dot"></span><div><b>Camera</b><small></small></div></li>
+    </ul>
+   </section>
+   <section class="panel-section">
+    <div class="rb-row"><h3>Camera</h3><span id="rbCamState" class="chip">Off</span></div>
+    <div class="rb-cam-row">
+     <label class="sr-only" for="rbCamSelect">Webcam</label>
+     <select id="rbCamSelect" aria-label="Webcam"><option value="">Finding webcams…</option></select>
+     <button id="rbCamStart" class="primary" type="button">Start camera</button>
+     <button id="rbCamStop" type="button">Stop</button>
+    </div>
+    <label class="switch"><span>Hands copy my hands (needs the Mega connected in Studio)</span><input id="rbCamMimic" type="checkbox"></label>
+    <p id="rbCamNote" class="muted"></p>
+    <div class="rb-preview"><img id="rbCamView" alt="Live camera with tracked hands and body" hidden><p id="rbCamEmpty" class="muted">Camera is off.</p></div>
+   </section>
+   <section class="panel-section">
+    <label class="switch rb-autonomy"><span><b>Autonomy</b> · greet, look at and talk with people</span><input id="rbAutonomy" type="checkbox"></label>
+    <div class="segmented" role="group" aria-label="Autonomy output"><button id="rbAutonomyTwin" type="button" aria-pressed="true">Twin only</button><button id="rbAutonomyRobot" type="button" aria-pressed="false">Robot</button></div>
+    <p id="rbAutonomyState" class="muted" role="status"></p>
+   </section>
+   <section class="panel-section">
+    <div class="rb-row"><h3>Motions</h3><span id="rbMotionState" class="chip">Idle</span></div>
+    <div id="rbMotions" class="rb-motions"></div>
+    <label class="rb-speed">Speed <input id="rbSpeed" type="range" min="0.2" max="1" step="0.1" value="0.5"><span id="rbSpeedVal" class="mono">0.5</span></label>
+    <p class="muted">Try every new motion at 0.2–0.3 first, with the arms supported.</p>
+    <div class="btn-row"><button id="rbMotionStop" type="button">Stop motion</button></div>
+   </section>
+   <section class="panel-section">
+    <div class="rb-row"><h3>Body</h3><button id="rbReleaseAll" type="button">Release all</button></div>
+    <p class="muted">Enable puts a joint at its saved home. Follow camera moves an enabled, calibrated joint toward the camera pose, about 2° per 50 ms. Dark mark: command. Light mark: camera.</p>
+    <div id="rbBodyJoints" class="rb-body"></div>
+   </section>
+   <section class="panel-section">
+    <h3>Hands</h3>
+    <p id="rbHandsOwner" class="muted"></p>
+    <div class="rb-hands"><div><div class="eyebrow">Robot right</div><div id="rbHandR" class="rb-hand"></div></div>
+     <div><div class="eyebrow">Robot left</div><div id="rbHandL" class="rb-hand"></div></div></div>
+    <div class="btn-row"><button id="rbHandsConnect" type="button" hidden>Connect to Studio</button><button id="rbHandsHome" type="button">Open hands</button><button id="rbHandsRelease" type="button" hidden>Release board</button></div>
+   </section>
+   <section class="panel-section">
+    <div class="rb-row"><h3>Head · Thing</h3><button type="button" class="link-btn" onclick="document.querySelector('[data-tab=iris]').click()">Talk with Thing</button></div>
+    <p id="rbHeadNote" class="muted"></p>
+    <form id="rbSayForm" class="voice-form"><input id="rbSayText" type="text" maxlength="300" autocomplete="off" placeholder="Text for Thing to speak" aria-label="Text for Thing to speak"><button id="rbSay" class="primary" type="submit">Speak</button></form>
+    <div class="btn-row"><button type="button" data-head-action="blink">Blink</button><button type="button" data-head-action="smile">Smile</button><button type="button" data-head-action="neutral">Neutral</button><button type="button" data-head-action="off">Face off</button></div>
+    <div id="rbVoiceLog" class="voice-log" aria-live="polite"></div>
+   </section>
+  </div>
   <div data-panel="control">
+   <section class="panel-section mega-cal-head">
+    <div class="eyebrow">Single Mega 2560 · D22–D45 + head PCA9685</div>
+    <h2>Whole robot calibrator</h2>
+    <p class="muted">Choose one of 12 body joints, 12 hand channels, or 16 recorded head channels. The twin shows the expected pose. Enable one output at its saved home, drag to a position within its limits, release it, then save narrower limits.</p>
+    <p id="mcStatus" class="readout" role="status">Loading calibration records…</p>
+    <div class="btn-row mc-home-actions"><button id="mcRobotHome" type="button" class="primary" title="Return enabled joints to their saved home positions">Home position</button><button id="mcRestoreSaved" type="button" title="Reload saved body, hand and head calibration with outputs released">Restore saved calibration</button></div>
+    <label class="mc-select">Servo<select id="mcJoint" aria-label="Servo to calibrate"></select></label>
+   </section>
+   <section class="panel-section mega-cal-card" aria-label="Selected servo calibration">
+    <div class="mc-title"><div><div class="eyebrow" id="mcGroup"></div><h2 id="mcName">Choose a servo</h2></div><span class="chip pin" id="mcPin"></span></div>
+    <p class="mc-ack"><span class="dot" id="mcDot"></span><span id="mcAck">Output off</span></p>
+    <p class="muted" id="mcSource"></p>
+    <div class="mc-data" id="mcData"></div>
+    <div class="mc-fields"><label>Minimum / endpoint A<input id="mcMin" type="number" step="1"></label><label>Home / rest<input id="mcHome" type="number" step="1"></label><label>Maximum / endpoint B<input id="mcMax" type="number" step="1"></label></div>
+    <p class="muted" id="mcBounds"></p>
+    <label id="mcHeadVerifyWrap" class="switch" hidden><span>I checked this PCA signal lead and its servo's safe travel</span><input id="mcHeadVerify" type="checkbox"></label>
+    <div class="btn-row"><button id="mcSave" type="button">Save calibration</button><button id="mcEnable" type="button" class="primary">Enable at home</button><button id="mcOff" type="button">Release output</button></div>
+    <div class="mc-motion"><label>Position <span class="mono" id="mcValue"></span><input id="mcSlider" type="range" step="1"></label><div class="btn-row"><button id="mcMinus" type="button">− step</button><button id="mcHomeBtn" type="button">Go home</button><button id="mcPlus" type="button">+ step</button></div></div>
+    <p class="readout" id="mcFeedback" role="status">Outputs remain off until enabled.</p>
+   </section>
+   <div class="legacy-calibration" hidden>
    <section class="panel-section calibration-start">
     <h2>Servo calibrator</h2>
     <p class="muted">Select a joint, enable it at home, then adjust its position within the saved limits.</p>
     <label>Connected arm joints<select id="calibrationJoint" aria-label="Joint to calibrate"></select></label>
     <p id="calibrationStatus" class="readout" role="status"></p>
-    <div class="btn-row"><button id="calibrationSetup" class="primary">Connect Nano</button><button id="calibrationSave">Save settings</button><button id="showHandSigns">Hand signs ↓</button></div>
+    <div class="btn-row"><button id="calibrationSetup" class="primary">Connect controller</button><button id="calibrationSave">Save settings</button><button id="showHandSigns">Hand signs ↓</button></div>
    </section>
    <section class="panel-section" id="jointCard">
-    <div class="jcard-head"><div><div class="eyebrow" id="jGroup">Left arm</div><h2 id="jName">Left omoplate</h2><div class="muted" id="jHint">Lift the arm outward</div></div><span class="chip pin" id="jPin">D2</span></div>
+    <div class="jcard-head"><div><div class="eyebrow" id="jGroup">Left arm</div><h2 id="jName">Left omoplate</h2><div class="muted" id="jHint">Lift the arm outward</div></div><span class="chip pin" id="jPin">Mega D40</span></div>
     <div class="status-line"><span class="dot" id="jDot"></span><span id="jState">Preview ready</span><span class="chip" id="jAck">SIMULATED</span></div>
     <div class="dial">
      <div class="dial-top"><div><div class="eyebrow" id="jValueLabel">Servo angle</div><div class="big"><span id="jValue">0</span><small id="jValueUnit">°</small></div></div><div class="twin-angle" id="jTwinWrap">Twin joint<br><b id="jTwin">0°</b></div></div>
@@ -146,15 +227,16 @@
    </section>
    <div id="calibrationSignsHost"></div>
    <section class="panel-section">
-    <div style="display:flex;justify-content:space-between;align-items:center"><h3>Joints</h3><span class="muted" style="font-size:12px"><span class="chip pin">Dn</span> wired to Nano</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>Joints</h3><span class="muted" style="font-size:12px"><span class="chip pin">Dn</span> wired to controller</span></div>
     <div id="jointBrowser"></div>
    </section>
    <section class="panel-section">
     <div style="display:flex;justify-content:space-between;align-items:center"><h3>Command activity</h3><span class="chip" id="actCount">0</span></div>
     <ol class="activity" id="activity"></ol>
-    <p class="muted" id="actEmpty" style="font-size:12.5px">Acknowledged Nano commands appear here while connected.</p>
-    <div class="note"><svg class="icon"><use href="#i-info"/></svg><span>An acknowledgement confirms the Nano accepted a pulse; it is not a measured position. The twin shows the expected pose.</span></div>
+    <p class="muted" id="actEmpty" style="font-size:12.5px">Acknowledged controller commands appear here while connected.</p>
+    <div class="note"><svg class="icon"><use href="#i-info"/></svg><span>An acknowledgement confirms the controller accepted a pulse; it is not a measured position. The twin shows the expected pose.</span></div>
    </section>
+   </div>
   </div>
 
   <!-- INSPECT -->
@@ -200,9 +282,9 @@
     <div class="note warn" id="i2Note"><svg class="icon"><use href="#i-info"/></svg><span>No assembled i2 model has been published, so i2 parts are shown individually at true size rather than guessed onto the body.</span></div>
    </section>
    <section class="panel-section">
-    <h3>Wired servos · Nano Arms V8</h3>
+    <h3>Wired body servos</h3>
     <table class="bom" id="bom"></table>
-    <p class="muted" style="font-size:12px;margin-top:8px">Left arm D2–D5 · right arm D6–D9. External servo supply; share ground with the Nano. <span id="bomUnwired"></span></p>
+    <p class="muted" style="font-size:12px;margin-top:8px">Mega 2560: right arm D26–D32 (even), left arm D34–D40 (even), hip D22, waist D24, chin D42, neck tilt D44. External servo supply; share ground with the controller. <span id="bomUnwired"></span></p>
    </section>
   </div>
 
@@ -210,13 +292,13 @@
   <div data-panel="motion" hidden>
    <div id="motionSignsHost"></div>
    <section class="panel-section live-signs" id="liveSigns">
-    <div class="eyebrow">Left arm · D2–D5</div><h2>Robot hand signs</h2>
+    <div class="eyebrow">Left arm · Mega D40/D36/D38/D34</div><h2>Robot hand signs</h2>
     <p class="muted">Tested arm sequences with your saved limits. Each gesture returns home.</p>
-    <p class="muted">Fast steps: up to 10 command units every 250 ms, with all four joints coordinated. The next step waits for Nano acknowledgement.</p>
+    <p class="muted">Fast steps: up to 10 command units every 250 ms, with all four joints coordinated. The next step waits for controller acknowledgement.</p>
     <p id="gestureReady" class="readout" role="status"></p>
     <button id="gestureSetup" class="primary">Set up hand signs</button>
     <label class="home-confirm"><input id="gestureHomeConfirmed" type="checkbox"> Left arm is physically at its home position</label>
-    <p class="muted">Original home values: D2 149 · D3 135 · D4 152 · D5 149. Confirm only after checking the real arm.</p>
+    <p class="muted">Original home values: omoplate D40 149 · front D36 135 · top D38 152 · bicep D34 149. Confirm only after checking the real arm.</p>
     <div class="gestures" id="robotGestures">
      <button data-robot-gesture="hi"><span>👋</span><b>Hi</b><small>Alt + 1</small></button>
      <button data-robot-gesture="stop"><span>✋</span><b>Stop sign</b><small>Alt + 2</small></button>
@@ -225,7 +307,7 @@
     <button class="primary sequence-key" data-robot-gesture="sequence">Hi → Stop → Go left <small>Alt + 4</small></button>
     <label class="switch">Repeat until stopped<input id="gestureLoop" type="checkbox"></label>
     <div class="btn-row"><button id="gestureStop" class="stop-loop">■ Stop loop <small>Esc</small></button><button id="gestureHome">Return home</button></div>
-    <p id="gestureStatus" class="readout" role="status">Switch to Robot mode and connect the Nano.</p>
+    <p id="gestureStatus" class="readout" role="status">Switch to Robot mode and connect the Mega.</p>
     <p class="muted sign-note">Arm motion only. Position the open hand and palm before testing; wrist and fingers are not driven.</p>
     <button id="restoreSafety">Restore tested limits &amp; homes</button>
    </section>
@@ -245,30 +327,46 @@
    </section>
   </div>
 
-  <!-- VOICE -->
-  <div data-panel="voice" hidden>
+  <!-- Thing: the robot's voice (IRIS software, on this laptop or the head laptop) -->
+  <div data-panel="iris" hidden>
+   <section class="panel-section thing-talk" aria-labelledby="thingTitle">
+    <div class="rb-row"><div><div class="eyebrow">Voice · Tamil · English · 10 languages</div><h2 id="thingTitle">Talk with Thing</h2></div><span class="chip" id="irisState">offline</span></div>
+    <div class="thing-orb-wrap"><canvas id="thingOrb" class="thing-orb" aria-hidden="true"></canvas></div>
+    <p id="thingStatus" class="thing-status" role="status">Start Thing below to talk with it.</p>
+    <p id="thingCaption" class="thing-caption" aria-live="polite"></p>
+    <div class="thing-mic-row"><button id="thingMic" class="thing-mic" type="button" aria-pressed="false" disabled><svg class="icon"><use href="#i-mic"/></svg><span id="thingMicLabel">Talk to Thing</span></button></div>
+    <p class="muted thing-hint">Press the microphone once, then just talk. Thing answers when you stop, out of these speakers, and moves the jaw when the head board is connected.</p>
+    <p class="muted"><span class="chip" id="irisFace">Face offline</span></p>
+    <p id="irisNote" class="readout warn-text"></p>
+   </section>
    <section class="panel-section">
-    <div class="eyebrow">Mani · Tamil + English</div><h2>Talk to Mani</h2>
-    <p class="muted">Say <b>“Hey Mani”</b> or <b>“ஹே மணி”</b>, then ask. Follow-up questions need no wake word for 15 seconds.</p>
-    <div class="voice-status"><span class="chip" id="voiceState">Off</span><span class="chip accent" id="voiceAwake" hidden>Listening for you</span></div>
-    <div class="voice-meter" aria-hidden="true"><i id="voiceLevel"></i></div>
-    <div class="btn-row"><button id="voiceStart" class="primary">Start Mani</button><button id="voiceStop">Stop</button></div>
-    <div class="btn-row"><label class="switch">Microphone<input id="voiceMic" type="checkbox"></label><button id="voiceHush">Hush</button></div>
-    <p id="voiceStatus" class="readout" role="status">Mani is off.</p>
-    <p class="muted voice-safety">Voice never moves servos. Gestures Mani would make are shown as labels only.</p>
+    <div class="rb-row"><h3>Thing on this laptop</h3><span class="chip" id="irisLocalState">Off</span></div>
+    <p class="muted" id="irisLocalInfo">Runs Thing's voice here (the IRIS software): hearing (Whisper, with Gemini for Tamil), thinking (Gemini, or the local qwen2.5:3b when offline) and speaking.</p>
+    <div class="btn-row"><button id="irisLocalBtn" class="primary" type="button">Start Thing</button></div>
+    <p id="irisLocalLog" class="muted mono-small"></p>
+    <form id="irisKeyForm" class="voice-form" autocomplete="off">
+     <input id="irisGeminiKey" type="password" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Gemini API key" aria-label="Gemini API key">
+     <button id="irisKeyBtn" type="submit">Save key</button>
+    </form>
+    <p class="muted" id="irisKeyState">The key is stored only on this laptop (Head/voice/api_keys.json, never committed).</p>
+   </section>
+   <section class="panel-section">
+    <h3>Type to Thing</h3>
+    <form id="irisAskForm" class="voice-form"><input id="irisAskText" type="text" maxlength="300" autocomplete="off" placeholder="A question, in Tamil or English" aria-label="Ask Thing"><button id="irisAskBtn" class="primary" type="submit">Ask</button></form>
+    <p class="muted">Thing answers aloud with its own voice, as if you had spoken.</p>
+    <div class="voice-try" id="irisTry">
+     <button type="button">Where is the boss cabin?</button><button type="button">பாஸ் கேபின் எங்க இருக்கு?</button><button type="button">boss cabin enga irukku</button>
+     <button type="button">Who are you?</button><button type="button">What can you do?</button><button type="button">Tell me a joke</button>
+    </div>
+   </section>
+   <section class="panel-section">
+    <h3>Say exactly</h3>
+    <form id="irisSayForm" class="voice-form"><input id="irisSayText" type="text" maxlength="300" autocomplete="off" placeholder="Words for Thing to speak" aria-label="Text for Thing to speak"><button id="irisSayBtn" type="submit">Speak</button></form>
+    <div class="btn-row"><button type="button" data-iris-face="blink">Blink</button><button type="button" data-iris-face="smile">Smile</button><button type="button" data-iris-face="surprised">Surprised</button><button type="button" data-iris-face="neutral">Neutral</button></div>
    </section>
    <section class="panel-section">
     <h3>Conversation</h3>
-    <div id="voiceLog" class="voice-log" aria-live="polite"><p class="muted">Nothing yet.</p></div>
-    <form id="voiceForm" class="voice-form"><input id="voiceText" type="text" maxlength="300" autocomplete="off" placeholder="Type to Mani (Tamil or English)" aria-label="Type to Mani"><button class="primary" type="submit">Send</button></form>
-   </section>
-   <section class="panel-section">
-    <h3>Try asking</h3>
-    <div class="voice-try" id="voiceTry">
-     <button>Where is the boss cabin?</button><button>பாஸ் கேபின் எங்க இருக்கு?</button><button>boss cabin enga irukku</button>
-     <button>Me want go boss room</button><button>இப்போ மணி என்ன</button><button>Who are you?</button>
-     <button>Tell me a joke</button><button>Which party do you support?</button>
-    </div>
+    <div id="irisLog" class="voice-log" aria-live="polite"><p class="muted">The conversation with Thing appears here.</p></div>
    </section>
   </div>
  </aside>
@@ -277,12 +375,26 @@
 <footer><span id="status">Ready.</span><span>InMoov by Gael Langevin (CC BY-NC) · VinMoov assembly</span></footer>
 <div id="toast" role="status" hidden></div>
 
-<dialog id="connectDialog"><form method="dialog"><button class="x" aria-label="Close">×</button></form>
- <div class="eyebrow">USB connection</div><h2>Connect your InMoov</h2>
- <p class="muted">Choose the Arduino Nano running the Arms V8 firmware (D2–D9). The link reconnects automatically; enable each joint when ready.</p>
- <label>USB port<select id="portSelect"></select></label>
- <label>Connection mode<select id="serialMode"><option value="direct">Compatibility · direct pulses</option><option value="framed">Verified frames</option></select></label>
- <div class="actions"><button id="refreshPorts">Refresh</button><button id="connectNow" class="primary">Connect Nano</button></div>
+<dialog id="connectDialog" class="boards-dialog"><form method="dialog"><button class="x" aria-label="Close">×</button></form>
+ <div class="eyebrow">USB connections</div><h2>Connect your InMoov</h2>
+ <p class="muted">One Mega 2560 USB connection controls the body, fingers, and head PCA9685. The PCA uses Mega SDA 20 / SCL 21 at address 0x40. Outputs stay off until you explicitly enable a joint or face pose.</p>
+ <section class="board-row">
+  <div class="board-title"><span class="dot" id="headDot"></span><div><b>Head PCA9685</b><small>Shares the Mega USB connection · calibrated face channels</small></div></div>
+  <div class="board-ctl" hidden><select id="headPort" aria-label="Unused legacy head port"></select><button id="headConnect" type="button">Connect</button></div>
+  <p class="board-state" id="headState" role="status"></p>
+ </section>
+ <section class="board-row">
+  <div class="board-title"><span class="dot" id="bodyDot"></span><div><b>Mega 2560 controller</b><small>Body D22–D44 even · fingers D23–D45 odd · head PCA9685 on I²C</small></div></div>
+  <div class="board-ctl"><select id="portSelect" aria-label="Mega controller USB port"></select><button id="connectNow" class="primary" type="button">Connect</button></div>
+  <label class="board-mode">Mega protocol<select id="serialMode"><option value="framed">Verified frames · CRC16</option></select></label>
+  <p class="board-state" id="bodyState" role="status"></p>
+ </section>
+ <section class="board-row">
+  <div class="board-title"><span class="dot" id="fingersDot"></span><div><b>Fingers</b><small>Shares the Mega USB connection · both hands and wrists</small></div></div>
+  <div class="board-ctl" hidden><select id="fingersPort" aria-label="Unused legacy fingers port"></select><button id="fingersConnect" type="button">Connect</button></div>
+  <p class="board-state" id="fingersState" role="status"></p>
+ </section>
+ <div class="actions"><button id="refreshPorts" type="button">Refresh ports</button><form method="dialog"><button class="primary">Done</button></form></div>
 </dialog>
 <dialog id="menuDialog"><form method="dialog"><button class="x" aria-label="Close">×</button></form>
  <div class="eyebrow">Workspace</div><h2>Session</h2>
@@ -306,7 +418,11 @@ addEventListener('error',e=>{
  }
 },true);
 </script>
-<script type="module" src="app.js?v=render-recovery-20261009"></script>
-<script type="module" src="voice.js?v=voice-20261014"></script>
+<script type="module" src="app.js?v=twin-autonomy-20261119"></script>
+<script type="module" src="iris.js?v=thing-20261029"></script>
+<script type="module" src="thing-voice.js?v=thing-20261029"></script>
+<script type="module" src="robot.js?v=torso-autonomy-20261119"></script>
+<script type="module" src="mega-calibrator.js?v=arm-ratio-20261119"></script>
+<script type="module" src="animate.js?v=sage-20261029"></script>
 </body>
 </html>
