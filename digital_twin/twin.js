@@ -30,8 +30,9 @@ export const JOINTS = [
   {id: 'eyeY', node: 'i01.head.eyeY', axis: X, sign: -1, min: -25, max: 25, label: 'Eyes up/down', hint: 'Look up / down', group: 'head'},
   {id: 'eyeLeft', node: 'i01.head.eyeLeft', axis: Z, sign: 1, min: -30, max: 30, label: 'Left eye', hint: 'Look left / right', group: 'head'},
   {id: 'eyeRight', node: 'i01.head.eyeRight', axis: Z, sign: 1, min: -30, max: 30, label: 'Right eye', hint: 'Look left / right', group: 'head'},
-  {id: 'waist', node: 'i01.torso.midStom', axis: Z, sign: 1, min: -40, max: 40, label: 'Waist rotate', hint: 'Twist the upper body', group: 'torso'},
-  {id: 'lean', node: 'i01.torso.topStom', axis: Y, sign: 1, min: -15, max: 15, label: 'Torso lean', hint: 'Lean to the side', group: 'torso'}
+  // Torso ranges follow MyRobotLab: midStom 0–180° and topStom 60–120°, both centred on rest 90°.
+  {id: 'waist', node: 'i01.torso.midStom', axis: Z, sign: 1, min: -90, max: 90, label: 'Waist rotate', hint: 'Twist the upper body (midStom)', group: 'torso'},
+  {id: 'lean', node: 'i01.torso.topStom', axis: Y, sign: 1, min: -30, max: 30, label: 'Torso lean', hint: 'Lean to the side (topStom)', group: 'torso'}
 ];
 for (const [side, s] of [['left', -1], ['right', 1]]) {
   const S = side[0].toUpperCase() + side.slice(1);
@@ -49,7 +50,9 @@ for (const [side, s] of [['left', -1], ['right', 1]]) {
 }
 export const JOINT = Object.fromEntries(JOINTS.map(j => [j.id, j]));
 // Order used by the Nano firmware (Arms V6): D2, D4, D5, D6 / D7, D8, D9, D10.
-export const HARDWARE = ['leftOmoplate', 'leftRotate', 'leftShoulder', 'leftBicep', 'rightOmoplate', 'rightRotate', 'rightShoulder', 'rightBicep'];
+// Order matches the Nano V10 pins D2–D13: left arm, right arm, torso lean (D10), waist rotate (D11),
+// then neck (D12, i01.head.neck) and head rotate (D13, i01.head.rothead). V9 firmware stops at D11.
+export const HARDWARE = ['leftOmoplate', 'leftRotate', 'leftShoulder', 'leftBicep', 'rightOmoplate', 'rightRotate', 'rightShoulder', 'rightBicep', 'lean', 'waist', 'neck', 'rothead'];
 
 const SECTION_OF = name =>
   /Hand\./.test(name) ? (name.includes('left') ? 'Left hand' : 'Right hand') :
@@ -240,8 +243,8 @@ export class InMoovTwin {
     if (this.materials[key]) return this.materials[key];
     const m = base.clone();
     m.userData = {kind: base.userData.kind, style};
-    if (style === 'selected') { m.emissive = new THREE.Color(0x2fbf8f); m.emissiveIntensity = base.userData.kind === 'servo' ? .1 : .16; }
-    if (style === 'active') { m.emissive = new THREE.Color(0x2fbf8f); m.emissiveIntensity = .55; }
+    if (style === 'selected') { m.emissive = new THREE.Color(0xd9b45a); m.emissiveIntensity = base.userData.kind === 'servo' ? .1 : .16; }
+    if (style === 'active') { m.emissive = new THREE.Color(0xd9b45a); m.emissiveIntensity = .55; }
     if (style === 'isolate-dim') { m.transparent = true; m.opacity = .08; m.depthWrite = false; }
     this.#applyXray(m);
     return (this.materials[key] = m);

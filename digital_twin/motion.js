@@ -37,14 +37,25 @@ export const GESTURES = {
 const smooth = x => x * x * (3 - 2 * x);
 
 export class MotionPlayer {
-  constructor(twin) { this.twin = twin; this.active = null; }
-  start(id, from) { if (GESTURES[id]) this.active = {id, start: performance.now(), from: {...from}}; }
-  stop() { this.active = null; }
+  constructor(twin) { this.twin = twin; this.active = null; this.queued = null; }
+  start(id, from) {
+    if (!GESTURES[id]) return false;
+    if (this.active) { this.queued = id; return true; }
+    this.active = {id, start: performance.now(), from: {...from}};
+    return false;
+  }
+  stop() { this.active = null; this.queued = null; }
   // Returns a full target map or null when idle.
   tick(now, targets) {
     if (!this.active) return false;
     const g = GESTURES[this.active.id], t = (now - this.active.start) / 1000;
-    if (t >= g.duration) { for (const k of Object.keys(targets)) targets[k] = 0; this.active = null; return false; }
+    if (t >= g.duration) {
+      for (const k of Object.keys(targets)) targets[k] = 0;
+      const next = this.queued;
+      this.active = null; this.queued = null;
+      if (next) this.start(next, targets);
+      return false;
+    }
     const enter = smooth(Math.min(1, t / 1.1)), leave = smooth(Math.min(1, (g.duration - t) / 1.1)), w = enter * leave;
     const p = {...g.pose};
     g.live?.(t, p);

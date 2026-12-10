@@ -1,4 +1,4 @@
-"""RoboAttis eight-joint desktop controller. Python 3.12 + Tk + pyserial."""
+"""RoboAttis twelve-joint desktop controller (both arms + torso + neck). Python 3.12 + Tk + pyserial."""
 import json
 import copy
 import queue
@@ -12,17 +12,65 @@ from serial.tools import list_ports
 from serial_protocol import frame, parse_frame
 from calibrator_motion import JOINT_SAFETY, apply_safety
 
-PINS = (2, 3, 4, 5, 6, 7, 8, 9)
+PINS = (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13)
 PIN_INDEX = {pin: i for i, pin in enumerate(PINS)}
-IDENTITY = 'PONG,ROBOATTIS,NANO,ARMS,8,115200,D2-D9,V8'
+IDENTITY = 'PONG,ROBOATTIS,NANO,ARMS,12,115200,D2-D13,V10'
+VERSION = 'VERSION,ARMS,V10,NECK,CRC16'
+# Body Nano still running the previous firmware (ten channels, no neck). Accepted so Studio keeps
+# working until the user flashes V10; the neck pins are then refused (see FIRMWARE_PINS).
+IDENTITY_V9 = 'PONG,ROBOATTIS,NANO,ARMS,10,115200,D2-D11,V9'
+VERSION_V9 = 'VERSION,ARMS,V9,TORSO,CRC16'
+IDENTITY_MEGA = 'PONG,ROBOATTIS,MEGA2560,ALL,24,115200,D22-D45,V4'
+IDENTITY_MEGA_V3 = 'PONG,ROBOATTIS,MEGA2560,ALL,24,115200,D22-D45,V3'
+IDENTITY_MEGA_V2 = 'PONG,ROBOATTIS,MEGA2560,ALL,24,115200,D22-D45,V2'
+IDENTITY_MEGA_V1 = 'PONG,ROBOATTIS,MEGA2560,ALL,24,115200,D22-D45,V1'
+IDENTITIES = {IDENTITY: 'V10', IDENTITY_V9: 'V9', IDENTITY_MEGA: 'MEGA', IDENTITY_MEGA_V1: 'MEGA_V1'}
+ALL_IDENTITIES = {**IDENTITIES, IDENTITY_MEGA_V2: 'MEGA_V2', IDENTITY_MEGA_V3: 'MEGA_V3'}
+FIRMWARE_PINS = {'V10': frozenset(PINS), 'V9': frozenset(PINS[:10]), 'MEGA': frozenset(PINS)}
+NECK_NEEDS_V10 = 'Neck needs firmware V10 (the connected body Nano runs V9). Flash V10 with servo power off.'
 NAMES = ['Left omoplate', 'Left rotate', 'Left shoulder', 'Left bicep',
-         'Right omoplate', 'Right rotate', 'Right shoulder', 'Right bicep']
+         'Right omoplate', 'Right rotate', 'Right shoulder', 'Right bicep',
+         'Torso lean', 'Waist rotate', 'Neck', 'Head rotate']
+SESSION_VERSION = 5
 SESSION = Path(__file__).with_name('arm_desktop_session.json')
 
 
+def mrl_us(degrees):
+    """MyRobotLab/Arduino Servo mapping for a 180-degree servo: 0-180 deg -> 544-2400 us."""
+    return round(544 + degrees*(2400-544)/180)
+
+
+# Torso servos named and bounded as in MyRobotLab InMoov2 (InMoov2FullStart.py):
+# i01.torso.topStom map(60,120), rest 90; i01.torso.midStom map(0,180), rest 90.
+# Limits may be narrowed, never widened past these bounds; home and direction stay editable.
+TORSO = {
+    10: dict(name='Torso lean', mrl='i01.torso.topStom', min_deg=60, max_deg=120, rest_deg=90),
+    11: dict(name='Waist rotate', mrl='i01.torso.midStom', min_deg=0, max_deg=180, rest_deg=90),
+}
+# Neck servos (firmware V10), MyRobotLab InMoov2 (InMoov2FullStart.py):
+# i01.head.neck map(20,160), rest 90; i01.head.rothead map(30,150), rest 90. Same rule as the torso.
+NECK = {
+    12: dict(name='Neck', mrl='i01.head.neck', min_deg=20, max_deg=160, rest_deg=90),
+    13: dict(name='Head rotate', mrl='i01.head.rothead', min_deg=30, max_deg=150, rest_deg=90),
+}
+# Joints bounded by a MyRobotLab range (torso + neck).
+MRL_BOUNDS = {**TORSO, **NECK}
+for _t in MRL_BOUNDS.values():
+    _t.update(min_us=mrl_us(_t['min_deg']), max_us=mrl_us(_t['max_deg']), rest_us=mrl_us(_t['rest_deg']))
+
+
+def mrl_default(pin):
+    t = MRL_BOUNDS[pin]
+    return dict(pin=pin, name=t['name'], minUs=t['min_us'], maxUs=t['max_us'], restUs=t['rest_us'], reversed=False)
+
+
+torso_default = neck_default = mrl_default
+
+
 def defaults():
-    return apply_safety([dict(pin=PINS[i], name=n, minUs=500, maxUs=2500, restUs=1500, reversed=False)
-                        for i, n in enumerate(NAMES)])
+    return apply_safety([mrl_default(PINS[i]) if PINS[i] in MRL_BOUNDS else
+                         dict(pin=PINS[i], name=n, minUs=500, maxUs=2500, restUs=1500, reversed=False)
+                         for i, n in enumerate(NAMES)])
 
 
 def upgrade_session(data):
@@ -48,15 +96,29 @@ def upgrade_session(data):
                 event['pin'] = remap[pin]
         data['version'] = 3
         data['servos'] = apply_safety(data['servos'])
+    if isinstance(data, dict) and data.get('format') == 'RoboAttis-Nano-Arms' and data.get('version') == 3:
+        # Eight arm joints -> add the two torso joints at their MyRobotLab defaults.
+        profiles = data.get('servos')
+        if not isinstance(profiles, list) or len(profiles) != 8:
+            raise ValueError('Expected eight arm profiles in a version-3 session.')
+        data['servos'] = list(profiles) + [torso_default(pin) for pin in TORSO]
+        data['version'] = 4
+    if isinstance(data, dict) and data.get('format') == 'RoboAttis-Nano-Arms' and data.get('version') == 4:
+        # Ten joints (arms + torso) -> add the two neck joints at their MyRobotLab defaults.
+        profiles = data.get('servos')
+        if not isinstance(profiles, list) or len(profiles) != 10:
+            raise ValueError('Expected ten profiles (arms + torso) in a version-4 session.')
+        data['servos'] = list(profiles) + [neck_default(pin) for pin in NECK]
+        data['version'] = SESSION_VERSION
     return validate(data)
 
 
 def validate(data):
-    if not isinstance(data, dict) or data.get('format') != 'RoboAttis-Nano-Arms' or data.get('version') != 3:
-        raise ValueError('Expected a RoboAttis eight-joint session.')
+    if not isinstance(data, dict) or data.get('format') != 'RoboAttis-Nano-Arms' or data.get('version') != SESSION_VERSION:
+        raise ValueError('Expected a RoboAttis twelve-joint session (arms + torso + neck).')
     profiles = data.get('servos')
-    if not isinstance(profiles, list) or len(profiles) != 8:
-        raise ValueError('Expected eight servo profiles.')
+    if not isinstance(profiles, list) or len(profiles) != len(PINS):
+        raise ValueError('Expected twelve servo profiles (eight arm joints + two torso + two neck joints).')
     for i, p in enumerate(profiles):
         if not isinstance(p, dict) or type(p.get('pin')) is not int or p.get('pin') != PINS[i] or not isinstance(p.get('name'), str):
             raise ValueError('Invalid joint name or pin mapping.')
@@ -69,6 +131,10 @@ def validate(data):
         safety = JOINT_SAFETY.get(p['pin'])
         if safety and (p['minUs']<safety['min_us'] or p['maxUs']>safety['max_us'] or p['restUs']!=safety['home_us'] or p.get('reversed',False)):
             raise ValueError(f"D{p['pin']}: stay inside the tested left-arm limits; home and direction are fixed.")
+        torso = MRL_BOUNDS.get(p['pin'])
+        if torso and (p['minUs'] < torso['min_us'] or p['maxUs'] > torso['max_us']):
+            raise ValueError(f"D{p['pin']} {torso['mrl']}: stay inside the MyRobotLab range "
+                             f"{torso['min_deg']}–{torso['max_deg']}° ({torso['min_us']}–{torso['max_us']} µs).")
     s = data.get('sequence')
     if s is not None:
         if not isinstance(s, dict) or type(s.get('duration')) is not int or not 100 <= s['duration'] <= 600000:
@@ -101,8 +167,22 @@ def validate(data):
 
 
 def command(action):
+    if action['type'] in ('PROFILE_BODY', 'PROFILE_HAND', 'PROFILE_FACE'):
+        return f"{action['type']},{action['index']},{action['min']},{action['max']},{action['home']}"
     if action['type'] == 'ALL_OFF':
         return 'ALL_OFF'
+    if action['type'] == 'HANDS':
+        return 'HANDS,' + ','.join(map(str, action['values']))
+    if action['type'] == 'HAND_SET':
+        return f"HAND_SET,{action['index']},{action['value']}"
+    if action['type'] == 'HAND_OFF':
+        return f"HAND_OFF,{action['index']}"
+    if action['type'] == 'FACE_CHANNEL_OFF':
+        return f"FACE_OFF,{action['index']}"
+    if action['type'] in ('HANDS_HOME', 'HANDS_OFF', 'FACE_OFF', 'FACE_STATUS', 'FACE_MOTION', 'HAND_MOTION'):
+        return action['type']
+    if action['type'] == 'FACE_POSE':
+        return 'FACE_POSE,' + ','.join(map(str, action['values']))
     if action['type'] == 'OFF':
         return f"OFF,{action['pin']}"
     if 'angleRange' in action:
@@ -115,6 +195,15 @@ def command(action):
 
 def acknowledgement(action):
     line = command(action)
+    if line.startswith('PROFILE_'):
+        kind, index = line.split(',')[:2]
+        return f"PROFILE_OK,{kind[8:]},{index}"
+    if line.startswith('HANDS,'):
+        return 'HANDS_OK'
+    if line.startswith('HAND_SET,'):
+        return line.replace('HAND_SET,', 'HAND_OK,', 1)
+    if line.startswith('FACE_POSE,'):
+        return 'FACE_OK'
     if line.startswith('ANGLE,'):
         _, pin, angle, a, b, lo, hi = line.split(',')
         angle, a, b, lo, hi = map(int, (angle, a, b, lo, hi))
@@ -127,6 +216,7 @@ def acknowledgement(action):
 
 class SerialLink:
     """Single serial owner; only one motion command awaits acknowledgement."""
+    STARTUP_DELAY = 2.2  # CH340 Mega bootloader needs to finish after port open.
     def __init__(self):
         self.events = queue.Queue()
         self.commands = queue.Queue()
@@ -144,12 +234,20 @@ class SerialLink:
         self.connection_state = 'idle'
         self.mode = 'framed'
         self.in_flight = False
+        # Firmware of the verified Nano ('V9' or 'V10'); None until an identity is accepted.
+        self.firmware = None
+        self.face_supported = False
+        self.channel_supported = False
+        self.allowed_firmware = None  # Studio restricts this to {'MEGA'}; low-level legacy tests remain usable.
 
     def connect(self, port):
         if self.thread and self.thread.is_alive(): raise ValueError('Serial connection already running.')
         self.clear()
         self.stopping.clear()
         self.urgent_off.clear()
+        self.firmware = None
+        self.face_supported = False
+        self.channel_supported = False
         self.device_key = next(((p.vid,p.pid,p.serial_number) for p in list_ports.comports()
                                 if p.device == port and p.serial_number), None)
         self.thread = threading.Thread(target=self.run, args=(port,), daemon=True)
@@ -196,7 +294,7 @@ class SerialLink:
                 if self.device_key:
                     port = next((p.device for p in list_ports.comports()
                                  if (p.vid,p.pid,p.serial_number) == self.device_key), None)
-                    if port is None: raise serial.SerialException('Nano USB device not present.')
+                    if port is None: raise serial.SerialException('Mega USB device not present.')
                 self.connection_state = 'connecting'
                 self.run_session(port)
                 break
@@ -207,9 +305,9 @@ class SerialLink:
                                                      for p in list_ports.comports())
                 self.connection_state = 'usb-missing' if absent else 'recovering'
                 self.last_fault = str(exc)
-                reason = ('Nano USB device disappeared from Windows. Check servo supply, common ground and USB cable.'
+                reason = ('Mega USB device disappeared from Windows. Check logic power, common ground and USB cable.'
                           if absent else 'Serial link interrupted: '+str(exc)+'.')
-                self.events.put(('recovering', reason+' Waiting for the same Nano; outputs off.'))
+                self.events.put(('recovering', reason+' Waiting for the same Mega; outputs off.'))
                 if self.stopping.wait(delay): break
                 delay = min(3, delay*2)
             except Exception as exc:
@@ -223,11 +321,15 @@ class SerialLink:
         dev = None
         try:
             dev = serial.Serial(None, 115200, timeout=.01, write_timeout=.5)
-            # Configure control signals before opening; never toggle them for commands.
-            dev.dtr = False
-            dev.rts = False
+            # The CH340 Mega needs both modem control lines asserted to receive serial data.
+            # Opening may reset the board; the identity handshake waits for its startup.
+            dev.dtr = True
+            dev.rts = True
             dev.port = port
             dev.open()
+            # CH340 Mega resets on open. Commands during its bootloader window can
+            # leave this adapter silent; wait until the sketch has started.
+            if self.stopping.wait(self.STARTUP_DELAY): return
             def write(line):
                 self.same_handle_io(lambda: dev.write((line+'\n').encode('ascii')))
             end = time.monotonic()+8
@@ -247,14 +349,20 @@ class SerialLink:
                     write('PING')
                     next_ping = time.monotonic()+.7
                 for line in read_lines():
-                    if line == IDENTITY:
+                    if line in ALL_IDENTITIES:
                         verified = True
+                        self.firmware = ALL_IDENTITIES[line]
+                        if self.allowed_firmware is not None and self.firmware not in self.allowed_firmware:
+                            write('ALL_OFF')
+                            raise RuntimeError('This Studio requires the combined Mega 2560 firmware.')
+                        self.face_supported = line in (IDENTITY_MEGA, IDENTITY_MEGA_V3, IDENTITY_MEGA_V2)
+                        self.channel_supported = line == IDENTITY_MEGA
                     elif line.startswith('PONG,'):
                         write('ALL_OFF')
-                        raise RuntimeError('Wrong firmware. Upload Nano Arms V8 for the reliable link.')
+                        raise RuntimeError('Wrong firmware. Upload the Mega 2560 combined controller with servo power off.')
             if not verified:
                 if self.stopping.is_set(): return
-                raise TimeoutError('Nano identity not received.')
+                raise TimeoutError('Body controller identity not received.')
             # Clear duplicate cache and stale outputs before using framed commands.
             if self.mode == 'framed': write('ALL_OFF')
             sequence = 0
@@ -283,10 +391,10 @@ class SerialLink:
                     next_heartbeat = now+.4
                 for raw in read_lines():
                     if self.mode == 'framed' and raw == 'ALL_OFF': continue
-                    if raw.startswith(('BOOT,', 'TIMEOUT,')) or raw == IDENTITY:
+                    if raw.startswith(('BOOT,', 'TIMEOUT,')) or raw in ALL_IDENTITIES:
                         self.clear()
                         recovering = True
-                        self.events.put(('reset', 'Nano restarted or timed out; outputs off.'))
+                        self.events.put(('reset', 'Controller restarted or timed out; outputs off.'))
                         if self.mode == 'framed': write('ALL_OFF')
                         transmit('ALL_OFF','ALL_OFF')
                         continue
@@ -306,7 +414,7 @@ class SerialLink:
                         self.events.put(('reset', 'Command rejected: '+line+'; outputs off.'))
                         transmit('ALL_OFF','ALL_OFF')
                         continue
-                    if line == pending[1]:
+                    if line == pending[1] or (pending[1] in ('FACE_STATUS', 'FACE_MOTION', 'HAND_MOTION') and line.startswith(pending[1]+',')):
                         self.events.put(('line', line))
                         pending = None
                         self.in_flight = False
@@ -321,7 +429,7 @@ class SerialLink:
                     pending[4] += 1
                     self.retry_count += 1
                 if now-self.last_rx > 2:
-                    raise TimeoutError('Nano heartbeat lost.')
+                    raise TimeoutError('Mega heartbeat lost.')
                 if pending is None:
                     try:
                         a = self.commands.get_nowait()
@@ -345,21 +453,23 @@ class SerialLink:
 class App:
     def __init__(self, root):
         self.root = root
-        root.title('RoboAttis · Both Arms · USB Serial Controller')
+        root.title('RoboAttis · Both Arms + Torso + Neck · USB Serial Controller')
         root.geometry('1200x820')
         root.minsize(900, 650)
         self.link = SerialLink()
+        # 'V9' (no neck) or 'V10' once a Nano is verified; None while disconnected.
+        self.firmware = None
         self.profiles = defaults()
         self.sequence = None
         self.ready = False
         self.busy = False
         self.recording = False
         self.playing = False
-        self.enabled = [False]*8
-        self.positions = [1500]*8
+        self.enabled = [False]*len(PINS)
+        self.positions = [p['restUs'] for p in self.profiles]
         self.pending = {}
         self.loop = tk.BooleanVar(value=False)
-        self.status = tk.StringVar(value='Ready · choose the Nano USB port. No browser or web host required.')
+        self.status = tk.StringVar(value='Ready · choose the Mega USB port.')
         self.sequence_status = tk.StringVar(value='No recording yet')
         self.cards = []
         style = ttk.Style()
@@ -371,7 +481,7 @@ class App:
         outer = ttk.Frame(root, padding=16)
         outer.pack(fill='both', expand=True)
         ttk.Label(outer, text='Both Arms Studio', style='Title.TLabel').pack(anchor='w')
-        ttk.Label(outer, text='USB serial · 115200 baud · Nano V8 · D2–D9 · reliable link', padding=(0, 5)).pack(anchor='w')
+        ttk.Label(outer, text='Mega 2560 · one USB serial link · 115200 baud · verified frames', padding=(0, 5)).pack(anchor='w')
         row = ttk.Frame(outer)
         row.pack(fill='x', pady=8)
         self.port = tk.StringVar()
@@ -379,7 +489,7 @@ class App:
         self.ports.pack(side='left')
         self.refresh_button = ttk.Button(row, text='Refresh ports', command=self.refresh)
         self.refresh_button.pack(side='left', padx=6)
-        self.connect_button = ttk.Button(row, text='Connect Nano', command=self.connect)
+        self.connect_button = ttk.Button(row, text='Connect Mega', command=self.connect)
         self.connect_button.pack(side='left')
         self.stop_button = tk.Button(row, text='EMERGENCY OFF', bg='#a3213e', fg='white', font=('Segoe UI', 11, 'bold'), command=self.emergency)
         self.stop_button.pack(side='right')
@@ -406,11 +516,12 @@ class App:
             self.file_buttons.append(button)
         notebook = ttk.Notebook(outer)
         notebook.pack(fill='both', expand=True)
-        for side in range(2):
+        for start, title, count in ((0, 'LEFT ARM · D2–D5', 4), (4, 'RIGHT ARM · D6–D9', 4), (8, 'TORSO · D10–D11', 2),
+                                    (10, 'NECK · D12–D13 · V10', 2)):
             page = ttk.Frame(notebook, padding=12)
-            notebook.add(page, text='  '+('LEFT ARM · D2–D5' if side == 0 else 'RIGHT ARM · D6–D9')+'  ')
-            for j in range(4):
-                self.card(page, side*4+j, j)
+            notebook.add(page, text='  '+title+'  ')
+            for j in range(count):
+                self.card(page, start+j, j)
             for n in range(2):
                 page.columnconfigure(n, weight=1)
                 page.rowconfigure(n, weight=1)
@@ -423,7 +534,8 @@ class App:
                 self.status.set('Saved session could not load: '+str(e))
         self.sync()
         root.protocol('WM_DELETE_WINDOW', self.quit)
-        root.after(10, self.tick)
+        self._tick_after_id = root.after(10, self.tick)
+        root.bind('<Destroy>', lambda event: self.cancel_scheduled() if event.widget is root else None, add='+')
 
     def card(self, parent, i, j):
         p = self.profiles[i]
@@ -462,18 +574,29 @@ class App:
             self.ready = False
         else:
             if not self.port.get():
-                return self.status.set('No serial device found. Plug in the Nano and refresh.')
+                return self.status.set('No serial device found. Plug in the Mega and refresh.')
             self.busy = True
             self.link.connect(self.port.get().split(' — ')[0])
-            self.status.set('Opening USB port and verifying Arms V8 firmware…')
+            self.status.set('Opening USB port and verifying Mega firmware…')
         self.sync()
 
     def data(self):
-        return dict(format='RoboAttis-Nano-Arms', version=3, servos=self.profiles, sequence=self.sequence)
+        return dict(format='RoboAttis-Nano-Arms', version=SESSION_VERSION, servos=self.profiles, sequence=self.sequence)
+
+    def pin_available(self, pin):
+        """Whether the connected firmware drives this pin (V9 has no neck channels)."""
+        return pin in FIRMWARE_PINS.get(self.firmware, FIRMWARE_PINS['V10'])
+
+    def require_pin(self, pin):
+        if not self.pin_available(pin):
+            raise ValueError(NECK_NEEDS_V10)
 
     def sequence_valid(self):
         try:
             validate(self.data())
+            if self.sequence is not None and self.ready and any(
+                    'pin' in e and not self.pin_available(e['pin']) for e in self.sequence['events']):
+                return False
             return self.sequence is not None
         except ValueError:
             return False
@@ -483,7 +606,7 @@ class App:
             w.configure(state='normal' if on else 'disabled')
         state(self.refresh_button, not self.busy)
         self.ports.configure(state='disabled' if self.busy else 'readonly')
-        self.connect_button.configure(text='Disconnect' if self.busy else 'Connect Nano')
+        self.connect_button.configure(text='Disconnect' if self.busy else 'Connect Mega')
         state(self.stop_button, self.ready)
         state(self.record_button, self.ready and not self.recording and not self.playing)
         state(self.finish_button, self.recording)
@@ -500,9 +623,9 @@ class App:
             c['label'].configure(text=f"{self.positions[i]} µs · {'ON' if self.enabled[i] else 'OFF'}")
             c['info'].configure(text=f"Limits {p['minUs']}–{p['maxUs']} µs  |  Home {p['restUs']} µs")
             for key, b in c['buttons'].items():
-                on = self.ready and not self.playing
+                on = self.ready and not self.playing and self.pin_available(PINS[i])
                 if key == 'enable': on = on and not self.enabled[i]
-                elif key == 'off': on = self.ready
+                elif key == 'off': on = self.ready and self.pin_available(PINS[i])
                 elif key == 'limits': on = not self.enabled[i] and not self.recording and not self.playing
                 else: on = on and self.enabled[i]
                 if key == 'sethome': on = on and not self.recording and PINS[i] not in JOINT_SAFETY
@@ -512,11 +635,17 @@ class App:
         if not self.ready:
             return
         if a['type'] == 'ALL_OFF':
-            self.enabled = [False]*8
+            self.enabled = [False]*len(PINS)
         else:
             i = PIN_INDEX.get(a['pin'])
             if i is None:
                 raise ValueError('Invalid servo pin.')
+            if not self.pin_available(a['pin']):
+                # V9 firmware would answer ERR,COMMAND_OR_PIN and drop every output.
+                if a['type'] == 'SET':
+                    raise ValueError(NECK_NEEDS_V10)
+                self.enabled[i] = False
+                return
             if a['type'] == 'SET':
                 p = self.profiles[i]
                 if not p['minUs'] <= a['us'] <= p['maxUs']:
@@ -635,7 +764,7 @@ class App:
         self.playing = False
         self.pending.clear()
         self.finish()
-        self.enabled = [False]*8
+        self.enabled = [False]*len(PINS)
         self.link.off()
         self.status.set('Emergency off requested · support arms as holding force releases.')
         self.sync()
@@ -656,16 +785,19 @@ class App:
             self.on_link_event(kind, text)
             if kind == 'connected':
                 self.ready = True
+                self.firmware = self.link.firmware
                 self.refresh()
                 self.port.set(next((p for p in self.ports['values'] if p.split(' — ')[0] == text), text))
-                self.status.set(f'{text} connected · V8 verified · D2–D9 · outputs off')
+                self.status.set(f'{text} connected · Mega 2560 verified · 24 outputs on D22–D45 · outputs off' if self.firmware == 'MEGA' else
+                                f'{text} connected · V10 verified · D2–D13 · outputs off' if self.firmware == 'V10' else
+                                f'{text} connected · V9 verified · D2–D11 · neck unavailable (needs V10) · outputs off')
             elif kind in ('error', 'reset', 'closed', 'recovering'):
                 self.playing = False
                 self.pending.clear()
                 self.finish()
-                self.enabled = [False]*8
+                self.enabled = [False]*len(PINS)
                 self.ready = False
-                if kind == 'closed': self.busy = False
+                if kind == 'closed': self.busy = False; self.firmware = None
                 if kind != 'closed': self.status.set(text)
                 elif not self.status.get().startswith('Emergency'): self.status.set(self.status.get()+' · disconnected')
             elif kind == 'line' and text == 'ALL_OFF':
@@ -694,7 +826,14 @@ class App:
                         self.playing = False
                         self.sequence_status.set('Playback complete · final pose held')
                 self.sync()
-        self.root.after(10, self.tick)
+        self._tick_after_id = self.root.after(10, self.tick)
+
+    def cancel_scheduled(self):
+        after_id = getattr(self, '_tick_after_id', None)
+        if after_id is not None:
+            try: self.root.after_cancel(after_id)
+            except tk.TclError: pass
+            self._tick_after_id = None
 
     def on_link_event(self, kind, text):
         """Presentation hook running on the Tk thread."""
@@ -718,11 +857,11 @@ class App:
         except Exception as e:
             messagebox.showerror('Export failed', str(e))
 
-    def load(self, data):
+    def load(self, data, *, clear_outputs=True):
         data = upgrade_session(data)
         self.pending.clear()
-        if self.busy: self.link.off()
-        self.enabled = [False]*8
+        if self.busy and clear_outputs: self.link.off()
+        self.enabled = [False]*len(PINS)
         self.profiles = data['servos']
         self.sequence = data.get('sequence')
         self.positions = [p['restUs'] for p in self.profiles]
@@ -741,14 +880,16 @@ class App:
             messagebox.showerror('Import failed', str(e))
 
     def wiring(self):
-        messagebox.showinfo('Nano expansion board wiring',
-            'Robot\'s LEFT: D2 omoplate · D3 rotate · D4 shoulder · D5 bicep\n'
-            'Robot\'s RIGHT: D6 omoplate · D7 rotate · D8 shoulder · D9 bicep\n\n'
-            'S = signal (white/orange/yellow); G = common ground (black/brown).\n'
-            'Red servo power → external regulated supply matching servo ratings.\n'
-            'Supply negative → servo grounds and Nano GND. Do not power eight arm servos from USB.\n\n'
-            'D0/D1 reserved for serial. Fingers and wrists are not included.\n'
-            'Home stores a command; no position feedback or home switches are present.')
+        messagebox.showinfo('Mega 2560 wiring',
+            'RIGHT HAND: D23 thumb · D25 index · D27 middle · D29 ring · D31 pinky · D33 wrist\n'
+            'LEFT HAND: D35 thumb · D37 index · D39 middle · D41 ring · D43 pinky · D45 wrist\n'
+            'RIGHT ARM: D32 omoplate · D28 front/rotate · D30 top/shoulder · D26 bicep\n'
+            'LEFT ARM: D40 omoplate · D36 front/rotate · D38 top/shoulder · D34 bicep\n'
+            'TORSO: D22 hip · D24 waist\nHEAD: D42 chin/head rotate · D44 neck tilt\n'
+            'PCA9685 head servos: Mega SDA D20, SCL D21; I²C address 0x40.\n\n'
+            'S = servo signal; G = common ground. Use a regulated external supply for servo power.\n'
+            'Connect supply negative to servo grounds and Mega GND. Do not power servos from USB.\n'
+            'D0/D1 are reserved for USB serial. Home is a command; there are no position sensors.')
 
     def quit(self):
         self.emergency()

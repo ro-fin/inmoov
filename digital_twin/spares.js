@@ -48,14 +48,14 @@ export class SparesBay {
     this.group.add(mesh);
     // Bounding box with X / Y / Z dimension lines (file axes, millimetres).
     const b = geo.boundingBox.clone().translate(mesh.position), pad = .004;
-    const box = new THREE.Box3Helper(b, 0x1f6f5c);
+    const box = new THREE.Box3Helper(b, 0x22d3ee);
     box.material.transparent = true; box.material.opacity = .35;
     this.dims.add(box);
     const {min, max} = b;
     this.dims.add(
-      this.stage.dimension(new THREE.Vector3(min.x, min.y, max.z + pad), new THREE.Vector3(max.x, min.y, max.z + pad), `X ${fmt(size.x)} mm`, 0x1f6f5c, .0012),
-      this.stage.dimension(new THREE.Vector3(max.x + pad, min.y, max.z), new THREE.Vector3(max.x + pad, min.y, min.z), `Y ${fmt(size.y)} mm`, 0x1f6f5c, .0012),
-      this.stage.dimension(new THREE.Vector3(max.x + pad, min.y, min.z - pad), new THREE.Vector3(max.x + pad, max.y, min.z - pad), `Z ${fmt(size.z)} mm`, 0x1f6f5c, .0012)
+      this.stage.dimension(new THREE.Vector3(min.x, min.y, max.z + pad), new THREE.Vector3(max.x, min.y, max.z + pad), `X ${fmt(size.x)} mm`, 0x22d3ee, .0012),
+      this.stage.dimension(new THREE.Vector3(max.x + pad, min.y, max.z), new THREE.Vector3(max.x + pad, min.y, min.z), `Y ${fmt(size.y)} mm`, 0x22d3ee, .0012),
+      this.stage.dimension(new THREE.Vector3(max.x + pad, min.y, min.z - pad), new THREE.Vector3(max.x + pad, max.y, min.z - pad), `Z ${fmt(size.z)} mm`, 0x22d3ee, .0012)
     );
     this.group.position.copy(this.stage.anchor);
     this.group.visible = true;

@@ -1,0 +1,116 @@
+{
+  "board": "Arduino Mega 2560 / ATmega2560",
+  "baud": 115200,
+  "bodyProtocolPinsToPhysical": {
+    "2": 40,
+    "3": 36,
+    "4": 38,
+    "5": 34,
+    "6": 32,
+    "7": 28,
+    "8": 30,
+    "9": 26,
+    "10": 22,
+    "11": 24,
+    "12": 44,
+    "13": 42
+  },
+  "connections": [
+    {
+      "pin": 22,
+      "joint": "hip / torso lean"
+    },
+    {
+      "pin": 24,
+      "joint": "waist rotate"
+    },
+    {
+      "pin": 26,
+      "joint": "right bicep"
+    },
+    {
+      "pin": 28,
+      "joint": "right front / rotate"
+    },
+    {
+      "pin": 30,
+      "joint": "right top / shoulder"
+    },
+    {
+      "pin": 32,
+      "joint": "right omoplate"
+    },
+    {
+      "pin": 34,
+      "joint": "left bicep"
+    },
+    {
+      "pin": 36,
+      "joint": "left front / rotate"
+    },
+    {
+      "pin": 38,
+      "joint": "left top / shoulder"
+    },
+    {
+      "pin": 40,
+      "joint": "left omoplate"
+    },
+    {
+      "pin": 42,
+      "joint": "chin / head rotate"
+    },
+    {
+      "pin": 44,
+      "joint": "neck tilt"
+    },
+    {
+      "pin": 23,
+      "joint": "right thumb"
+    },
+    {
+      "pin": 25,
+      "joint": "right index"
+    },
+    {
+      "pin": 27,
+      "joint": "right middle"
+    },
+    {
+      "pin": 29,
+      "joint": "right ring"
+    },
+    {
+      "pin": 31,
+      "joint": "right pinky"
+    },
+    {
+      "pin": 33,
+      "joint": "right wrist"
+    },
+    {
+      "pin": 35,
+      "joint": "left thumb"
+    },
+    {
+      "pin": 37,
+      "joint": "left index"
+    },
+    {
+      "pin": 39,
+      "joint": "left middle"
+    },
+    {
+      "pin": 41,
+      "joint": "left ring"
+    },
+    {
+      "pin": 43,
+      "joint": "left pinky"
+    },
+    {
+      "pin": 45,
+      "joint": "left wrist"
+    }
+  ]
+}

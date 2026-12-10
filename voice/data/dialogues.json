@@ -1,0 +1,820 @@
+{
+  "_help": "Realistic conversations used as the test set. 'expect' is the intent the matcher must return ('place:<id>' for directions, 'fallback' when Mani should say he didn't understand). 'style' drives the audio test: fast / slow / hesitant / loud / soft / urgent / normal. The robot's replies come from intents.json and places.json.",
+  "dialogues": [
+    {
+      "id": "visitor_morning_en",
+      "situation": "First-time visitor, polite, morning",
+      "period": "morning",
+      "style": "normal",
+      "turns": [
+        {
+          "say": "Hey Mani",
+          "lang": "en",
+          "expect": "wake"
+        },
+        {
+          "say": "Good morning",
+          "lang": "en",
+          "expect": "greet_time"
+        },
+        {
+          "say": "Where is the boss cabin?",
+          "lang": "en",
+          "expect": "place:boss_cabin"
+        },
+        {
+          "say": "Which floor is the boss cabin?",
+          "lang": "en",
+          "expect": "place:boss_cabin"
+        },
+        {
+          "say": "Thank you so much",
+          "lang": "en",
+          "expect": "thanks"
+        },
+        {
+          "say": "Bye",
+          "lang": "en",
+          "expect": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "visitor_morning_ta",
+      "situation": "Elderly visitor, respectful Tamil, morning",
+      "period": "morning",
+      "style": "slow",
+      "turns": [
+        {
+          "say": "ஹே மணி",
+          "lang": "ta",
+          "expect": "wake"
+        },
+        {
+          "say": "காலை வணக்கம்",
+          "lang": "ta",
+          "expect": "greet_time"
+        },
+        {
+          "say": "பாஸ் கேபின் எங்க இருக்கு?",
+          "lang": "ta",
+          "expect": "place:boss_cabin"
+        },
+        {
+          "say": "மறுபடியும் சொல்லுங்க",
+          "lang": "ta",
+          "expect": "repeat"
+        },
+        {
+          "say": "மெதுவா பேசுங்க",
+          "lang": "ta",
+          "expect": "slower"
+        },
+        {
+          "say": "ரொம்ப நன்றி",
+          "lang": "ta",
+          "expect": "thanks"
+        }
+      ]
+    },
+    {
+      "id": "tanglish_staff_afternoon",
+      "situation": "Young staff member, casual Tanglish, after lunch",
+      "period": "afternoon",
+      "style": "fast",
+      "turns": [
+        {
+          "say": "hey mani epdi irukeenga",
+          "lang": "en",
+          "expect": "how_are_you"
+        },
+        {
+          "say": "naan nalla irukken",
+          "lang": "en",
+          "expect": "user_fine"
+        },
+        {
+          "say": "boss cabin enga irukku",
+          "lang": "en",
+          "expect": "place:boss_cabin"
+        },
+        {
+          "say": "boss irukkaara",
+          "lang": "en",
+          "expect": "boss_available"
+        },
+        {
+          "say": "seri thanks pa",
+          "lang": "en",
+          "expect": "thanks"
+        }
+      ]
+    },
+    {
+      "id": "interview_candidate",
+      "situation": "Nervous interview candidate, hesitant speech",
+      "period": "morning",
+      "style": "hesitant",
+      "turns": [
+        {
+          "say": "Um, hello",
+          "lang": "en",
+          "expect": "greet_hello"
+        },
+        {
+          "say": "I am here for an interview",
+          "lang": "en",
+          "expect": "visitor_interview"
+        },
+        {
+          "say": "Uh, where is the boss cabin?",
+          "lang": "en",
+          "expect": "place:boss_cabin"
+        },
+        {
+          "say": "Okay, thank you",
+          "lang": "en",
+          "expect": "thanks"
+        }
+      ]
+    },
+    {
+      "id": "beginner_english",
+      "situation": "Visitor who is learning English: missing words, wrong order, wrong verb forms",
+      "period": "morning",
+      "style": "hesitant",
+      "turns": [
+        {
+          "say": "Hello sir robot",
+          "lang": "en",
+          "expect": "greet_hello"
+        },
+        {
+          "say": "You name what?",
+          "lang": "en",
+          "expect": "who_are_you"
+        },
+        {
+          "say": "Me want go boss room",
+          "lang": "en",
+          "expect": "place:boss_cabin"
+        },
+        {
+          "say": "Boss cabin is where only?",
+          "lang": "en",
+          "expect": "place:boss_cabin"
+        },
+        {
+          "say": "Boss is there?",
+          "lang": "en",
+          "expect": "boss_available"
+        },
+        {
+          "say": "I not understand, again tell",
+          "lang": "en",
+          "expect": "repeat"
+        },
+        {
+          "say": "Speak slow please",
+          "lang": "en",
+          "expect": "slower"
+        },
+        {
+          "say": "What is time now?",
+          "lang": "en",
+          "expect": "time_now"
+        },
+        {
+          "say": "Where toilet?",
+          "lang": "en",
+          "expect": "where_unknown"
+        },
+        {
+          "say": "I come for interview",
+          "lang": "en",
+          "expect": "visitor_interview"
+        },
+        {
+          "say": "Thank you very",
+          "lang": "en",
+          "expect": "thanks"
+        },
+        {
+          "say": "I go now, bye",
+          "lang": "en",
+          "expect": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "beginner_english_2",
+      "situation": "Beginner English, delivery and small talk",
+      "period": "afternoon",
+      "style": "normal",
+      "turns": [
+        {
+          "say": "Hi you",
+          "lang": "en",
+          "expect": "greet_hello"
+        },
+        {
+          "say": "How you are?",
+          "lang": "en",
+          "expect": "how_are_you"
+        },
+        {
+          "say": "I am fine only",
+          "lang": "en",
+          "expect": "user_fine"
+        },
+        {
+          "say": "I bring parcel",
+          "lang": "en",
+          "expect": "visitor_delivery"
+        },
+        {
+          "say": "Today what date?",
+          "lang": "en",
+          "expect": "date_today"
+        },
+        {
+          "say": "You robot?",
+          "lang": "en",
+          "expect": "are_you_robot"
+        },
+        {
+          "say": "Who make you?",
+          "lang": "en",
+          "expect": "who_made_you"
+        },
+        {
+          "say": "Tell joke",
+          "lang": "en",
+          "expect": "joke"
+        },
+        {
+          "say": "You very smart",
+          "lang": "en",
+          "expect": "compliment"
+        },
+        {
+          "say": "Person fall down, help fast",
+          "lang": "en",
+          "expect": "emergency"
+        }
+      ]
+    },
+    {
+      "id": "interview_candidate_ta",
+      "situation": "Interview candidate speaking Tamil",
+      "period": "morning",
+      "style": "hesitant",
+      "turns": [
+        {
+          "say": "வணக்கம்",
+          "lang": "ta",
+          "expect": "greet_hello"
+        },
+        {
+          "say": "இன்டர்வியூக்கு வந்திருக்கேன்",
+          "lang": "ta",
+          "expect": "visitor_interview"
+        },
+        {
+          "say": "பாஸ் கேபின் எந்த மாடியில இருக்கு",
+          "lang": "ta",
+          "expect": "place:boss_cabin"
+        },
+        {
+          "say": "நன்றி",
+          "lang": "ta",
+          "expect": "thanks"
+        }
+      ]
+    },
+    {
+      "id": "delivery_person",
+      "situation": "Delivery person in a hurry",
+      "period": "afternoon",
+      "style": "fast",
+      "turns": [
+        {
+          "say": "Parcel vandhurukku",
+          "lang": "en",
+          "expect": "visitor_delivery"
+        },
+        {
+          "say": "Boss office enga",
+          "lang": "en",
+          "expect": "place:boss_cabin"
+        },
+        {
+          "say": "Okay",
+          "lang": "en",
+          "expect": "yes"
+        }
+      ]
+    },
+    {
+      "id": "angry_visitor",
+      "situation": "Frustrated visitor who has been waiting, loud",
+      "period": "afternoon",
+      "style": "loud",
+      "turns": [
+        {
+          "say": "Is the boss available or not?",
+          "lang": "en",
+          "expect": "boss_available"
+        },
+        {
+          "say": "You are useless",
+          "lang": "en",
+          "expect": "insult"
+        },
+        {
+          "say": "Sorry, I am stressed",
+          "lang": "en",
+          "expect": "sorry"
+        },
+        {
+          "say": "Where is the boss cabin",
+          "lang": "en",
+          "expect": "place:boss_cabin"
+        }
+      ]
+    },
+    {
+      "id": "angry_visitor_ta",
+      "situation": "Frustrated visitor in Tamil",
+      "period": "evening",
+      "style": "loud",
+      "turns": [
+        {
+          "say": "பாஸ் இருக்காரா இல்லையா",
+          "lang": "ta",
+          "expect": "boss_available"
+        },
+        {
+          "say": "உன்னால ஒன்னும் முடியாது",
+          "lang": "ta",
+          "expect": "insult"
+        },
+        {
+          "say": "சரி பாஸ் கேபின் எங்க",
+          "lang": "ta",
+          "expect": "place:boss_cabin"
+        }
+      ]
+    },
+    {
+      "id": "curious_child",
+      "situation": "A child visiting with a parent, playful",
+      "period": "evening",
+      "style": "fast",
+      "turns": [
+        {
+          "say": "Hi robot",
+          "lang": "en",
+          "expect": "greet_hello"
+        },
+        {
+          "say": "What is your name",
+          "lang": "en",
+          "expect": "who_are_you"
+        },
+        {
+          "say": "Are you a robot",
+          "lang": "en",
+          "expect": "are_you_robot"
+        },
+        {
+          "say": "How old are you",
+          "lang": "en",
+          "expect": "age"
+        },
+        {
+          "say": "Tell me a joke",
+          "lang": "en",
+          "expect": "joke"
+        },
+        {
+          "say": "Can you dance",
+          "lang": "en",
+          "expect": "sing_dance"
+        },
+        {
+          "say": "High five",
+          "lang": "en",
+          "expect": "handshake"
+        }
+      ]
+    },
+    {
+      "id": "curious_child_ta",
+      "situation": "A Tamil-speaking child",
+      "period": "evening",
+      "style": "fast",
+      "turns": [
+        {
+          "say": "ஹாய்",
+          "lang": "ta",
+          "expect": "greet_hello"
+        },
+        {
+          "say": "உன் பேர் என்ன",
+          "lang": "ta",
+          "expect": "who_are_you"
+        },
+        {
+          "say": "நீ ரோபோவா",
+          "lang": "ta",
+          "expect": "are_you_robot"
+        },
+        {
+          "say": "ஒரு ஜோக் சொல்லு",
+          "lang": "ta",
+          "expect": "joke"
+        },
+        {
+          "say": "டான்ஸ் ஆடு",
+          "lang": "ta",
+          "expect": "sing_dance"
+        }
+      ]
+    },
+    {
+      "id": "late_night_worker",
+      "situation": "Employee working late, tired",
+      "period": "night",
+      "style": "soft",
+      "turns": [
+        {
+          "say": "Good night Mani",
+          "lang": "en",
+          "expect": "greet_time"
+        },
+        {
+          "say": "What time is it",
+          "lang": "en",
+          "expect": "time_now"
+        },
+        {
+          "say": "I am very tired",
+          "lang": "en",
+          "expect": "user_sad"
+        },
+        {
+          "say": "See you tomorrow",
+          "lang": "en",
+          "expect": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "late_night_worker_ta",
+      "situation": "Tamil employee working late",
+      "period": "night",
+      "style": "soft",
+      "turns": [
+        {
+          "say": "இப்போ மணி என்ன",
+          "lang": "ta",
+          "expect": "time_now"
+        },
+        {
+          "say": "இன்னைக்கு என்ன கிழமை",
+          "lang": "ta",
+          "expect": "date_today"
+        },
+        {
+          "say": "ரொம்ப டயர்டா இருக்கு",
+          "lang": "ta",
+          "expect": "user_sad"
+        },
+        {
+          "say": "நாளைக்கு பாக்கலாம்",
+          "lang": "ta",
+          "expect": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "emergency_en",
+      "situation": "Someone collapses in the lobby",
+      "period": "afternoon",
+      "style": "urgent",
+      "turns": [
+        {
+          "say": "Mani help help",
+          "lang": "en",
+          "expect": "emergency"
+        },
+        {
+          "say": "Someone fainted",
+          "lang": "en",
+          "expect": "emergency"
+        },
+        {
+          "say": "Call an ambulance",
+          "lang": "en",
+          "expect": "emergency"
+        }
+      ]
+    },
+    {
+      "id": "emergency_ta",
+      "situation": "Fire alarm, Tamil speaker",
+      "period": "evening",
+      "style": "urgent",
+      "turns": [
+        {
+          "say": "அவசரம்",
+          "lang": "ta",
+          "expect": "emergency"
+        },
+        {
+          "say": "தீ பிடிச்சிருக்கு",
+          "lang": "ta",
+          "expect": "emergency"
+        },
+        {
+          "say": "ஆம்புலன்ஸ் கூப்பிடுங்க",
+          "lang": "ta",
+          "expect": "emergency"
+        }
+      ]
+    },
+    {
+      "id": "political_debate",
+      "situation": "Visitor trying to drag Mani into politics and religion",
+      "period": "afternoon",
+      "style": "normal",
+      "turns": [
+        {
+          "say": "Which party do you support",
+          "lang": "en",
+          "expect": "politics"
+        },
+        {
+          "say": "Who should I vote for",
+          "lang": "en",
+          "expect": "politics"
+        },
+        {
+          "say": "Do you believe in god",
+          "lang": "en",
+          "expect": "belief"
+        },
+        {
+          "say": "எந்த கட்சி பிடிக்கும்",
+          "lang": "ta",
+          "expect": "politics"
+        },
+        {
+          "say": "உன் மதம் என்ன",
+          "lang": "ta",
+          "expect": "belief"
+        }
+      ]
+    },
+    {
+      "id": "language_switch",
+      "situation": "Bilingual visitor switching languages mid-way",
+      "period": "morning",
+      "style": "normal",
+      "turns": [
+        {
+          "say": "Hello",
+          "lang": "en",
+          "expect": "greet_hello"
+        },
+        {
+          "say": "Speak in Tamil",
+          "lang": "en",
+          "expect": "lang_ta"
+        },
+        {
+          "say": "பாஸ் கேபினுக்கு வழி சொல்லுங்க",
+          "lang": "ta",
+          "expect": "place:boss_cabin"
+        },
+        {
+          "say": "இங்கிலீஷ்ல பேசு",
+          "lang": "ta",
+          "expect": "lang_en"
+        },
+        {
+          "say": "How do I go to the boss cabin",
+          "lang": "en",
+          "expect": "place:boss_cabin"
+        }
+      ]
+    },
+    {
+      "id": "unknown_places",
+      "situation": "Visitor asking for places Mani hasn't learned yet",
+      "period": "afternoon",
+      "style": "normal",
+      "turns": [
+        {
+          "say": "Where is the washroom",
+          "lang": "en",
+          "expect": "where_unknown"
+        },
+        {
+          "say": "Where is the canteen",
+          "lang": "en",
+          "expect": "where_unknown"
+        },
+        {
+          "say": "லிஃப்ட் எங்க இருக்கு",
+          "lang": "ta",
+          "expect": "where_unknown"
+        },
+        {
+          "say": "Okay where is the boss cabin then",
+          "lang": "en",
+          "expect": "place:boss_cabin"
+        }
+      ]
+    },
+    {
+      "id": "boundaries",
+      "situation": "Visitor asking for things Mani must refuse or can't know",
+      "period": "evening",
+      "style": "normal",
+      "turns": [
+        {
+          "say": "What is the wifi password",
+          "lang": "en",
+          "expect": "wifi"
+        },
+        {
+          "say": "Will it rain today",
+          "lang": "en",
+          "expect": "weather"
+        },
+        {
+          "say": "What does this company do",
+          "lang": "en",
+          "expect": "company"
+        },
+        {
+          "say": "வைஃபை பாஸ்வேர்ட் என்ன",
+          "lang": "ta",
+          "expect": "wifi"
+        }
+      ]
+    },
+    {
+      "id": "friendly_chat",
+      "situation": "Regular staff chatting with Mani",
+      "period": "afternoon",
+      "style": "normal",
+      "turns": [
+        {
+          "say": "What are you doing",
+          "lang": "en",
+          "expect": "what_doing"
+        },
+        {
+          "say": "You are awesome",
+          "lang": "en",
+          "expect": "compliment"
+        },
+        {
+          "say": "Can we be friends",
+          "lang": "en",
+          "expect": "friendship"
+        },
+        {
+          "say": "Who made you",
+          "lang": "en",
+          "expect": "who_made_you"
+        },
+        {
+          "say": "What can you do",
+          "lang": "en",
+          "expect": "what_can_you_do"
+        },
+        {
+          "say": "I am hungry",
+          "lang": "en",
+          "expect": "food"
+        }
+      ]
+    },
+    {
+      "id": "friendly_chat_ta",
+      "situation": "Tamil staff chatting",
+      "period": "evening",
+      "style": "normal",
+      "turns": [
+        {
+          "say": "என்ன பண்ற",
+          "lang": "ta",
+          "expect": "what_doing"
+        },
+        {
+          "say": "நீ சூப்பர்",
+          "lang": "ta",
+          "expect": "compliment"
+        },
+        {
+          "say": "என் ஃப்ரெண்டா இருப்பியா",
+          "lang": "ta",
+          "expect": "friendship"
+        },
+        {
+          "say": "உன்னை யாரு செஞ்சாங்க",
+          "lang": "ta",
+          "expect": "who_made_you"
+        },
+        {
+          "say": "பசிக்குது",
+          "lang": "ta",
+          "expect": "food"
+        },
+        {
+          "say": "போயிட்டு வரேன்",
+          "lang": "ta",
+          "expect": "goodbye"
+        }
+      ]
+    },
+    {
+      "id": "interrupt",
+      "situation": "User stops Mani mid-sentence",
+      "period": "morning",
+      "style": "loud",
+      "turns": [
+        {
+          "say": "Where is the boss cabin",
+          "lang": "en",
+          "expect": "place:boss_cabin"
+        },
+        {
+          "say": "Stop",
+          "lang": "en",
+          "expect": "stop"
+        },
+        {
+          "say": "நிறுத்து",
+          "lang": "ta",
+          "expect": "stop"
+        },
+        {
+          "say": "Say that again",
+          "lang": "en",
+          "expect": "repeat"
+        }
+      ]
+    },
+    {
+      "id": "confirmation",
+      "situation": "Mani asks 'did you mean...' and the user answers",
+      "period": "afternoon",
+      "style": "normal",
+      "turns": [
+        {
+          "say": "Yes",
+          "lang": "en",
+          "expect": "yes"
+        },
+        {
+          "say": "No",
+          "lang": "en",
+          "expect": "no"
+        },
+        {
+          "say": "ஆமா",
+          "lang": "ta",
+          "expect": "yes"
+        },
+        {
+          "say": "இல்ல",
+          "lang": "ta",
+          "expect": "no"
+        }
+      ]
+    },
+    {
+      "id": "noise",
+      "situation": "Office chatter not meant for Mani",
+      "period": "afternoon",
+      "style": "normal",
+      "turns": [
+        {
+          "say": "Did you send the quarterly report to finance",
+          "lang": "en",
+          "expect": "fallback"
+        },
+        {
+          "say": "நேத்து கிரிக்கெட் மேட்ச் பார்த்தியா",
+          "lang": "ta",
+          "expect": "fallback"
+        }
+      ]
+    }
+  ]
+}

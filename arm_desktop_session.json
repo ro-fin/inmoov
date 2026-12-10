@@ -1,6 +1,6 @@
 {
   "format": "RoboAttis-Nano-Arms",
-  "version": 3,
+  "version": 5,
   "servos": [
     {
       "pin": 2,
@@ -37,34 +37,66 @@
     {
       "pin": 6,
       "name": "Right omoplate",
-      "minUs": 500,
-      "maxUs": 2500,
-      "restUs": 1500,
+      "minUs": 1396,
+      "maxUs": 1611,
+      "restUs": 1400,
       "reversed": true
     },
     {
       "pin": 7,
       "name": "Right rotate",
-      "minUs": 500,
-      "maxUs": 2500,
+      "minUs": 1315,
+      "maxUs": 1796,
       "restUs": 1500,
       "reversed": true
     },
     {
       "pin": 8,
       "name": "Right shoulder",
-      "minUs": 500,
-      "maxUs": 2500,
-      "restUs": 1500,
+      "minUs": 1144,
+      "maxUs": 1907,
+      "restUs": 1374,
       "reversed": true
     },
     {
       "pin": 9,
       "name": "Right bicep",
-      "minUs": 500,
-      "maxUs": 2500,
-      "restUs": 1500,
+      "minUs": 1396,
+      "maxUs": 1996,
+      "restUs": 1396,
       "reversed": true
+    },
+    {
+      "pin": 10,
+      "name": "Torso lean",
+      "minUs": 1163,
+      "maxUs": 1781,
+      "restUs": 1472,
+      "reversed": false
+    },
+    {
+      "pin": 11,
+      "name": "Waist rotate",
+      "minUs": 544,
+      "maxUs": 2400,
+      "restUs": 1472,
+      "reversed": false
+    },
+    {
+      "pin": 12,
+      "name": "Neck",
+      "minUs": 750,
+      "maxUs": 2194,
+      "restUs": 1472,
+      "reversed": false
+    },
+    {
+      "pin": 13,
+      "name": "Head rotate",
+      "minUs": 853,
+      "maxUs": 2091,
+      "restUs": 1472,
+      "reversed": false
     }
   ],
   "sequence": null

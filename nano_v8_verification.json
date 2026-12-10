@@ -1,12 +1,12 @@
 {
-  "port": "COM3",
-  "identity": "PONG,ROBOATTIS,NANO,ARMS,8,115200,D2-D9,V8",
-  "framedReplies": 1255,
-  "stressSeconds": 15.0,
+  "port": "COM6",
+  "identity": "PONG,ROBOATTIS,NANO,ARMS,10,115200,D2-D11,V9",
+  "framedReplies": 1267,
+  "stressSeconds": 14.8,
   "outputs": "all off",
   "checksumRejection": "passed",
   "duplicateAndStaleSequences": "passed",
   "normalAndReversedAngles": "passed",
-  "medianRoundTripMs": 8.14,
-  "maxRoundTripMs": 22.48
+  "medianRoundTripMs": 8.12,
+  "maxRoundTripMs": 9.18
 }

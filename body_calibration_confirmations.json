@@ -1,0 +1,8 @@
+{
+  "format": "RoboAttis-Body-Calibration-Confirmations",
+  "version": 1,
+  "joints": {
+    "10": {"confirmed": true, "minUs": 1163, "maxUs": 1781, "restUs": 1472, "reversed": false, "date": "2026-11-19", "source": "User confirmed torso is calibrated; values read from live Studio Calibration mode", "physicalPin": 22},
+    "11": {"confirmed": true, "minUs": 544, "maxUs": 2400, "restUs": 1472, "reversed": false, "date": "2026-11-19", "source": "User confirmed waist is calibrated; values read from live Studio Calibration mode", "physicalPin": 24}
+  }
+}

@@ -1,0 +1,43 @@
+RoboAttis InMoov Studio - activity trace
+========================================
+
+2026-10-22 (branch: voice-assistant)
+------------------------------------
+1. Launched the studio
+   - Ran LAUNCH_ARM_DESKTOP.bat, which serves http://127.0.0.1:8765 (HTTP 200).
+   - The last studio-error.log entry was a harmless browser ConnectionResetError (WinError 10054).
+   - No servo commands sent.
+
+2. Issue reported: torso lean (D10) and waist rotate (D11) did not land on the pushed value
+   and stopped in a different position each time. The user had ruled out hardware.
+
+   Investigation (code only, servos not moved):
+   - Firmware (nano_arm_controller.ino), serial link (arm_desktop.SerialLink), server
+     (twin_server.py) and UI (digital_twin/app.js) traced end to end.
+   - The pulse sent to the Nano was always exact and deterministic (direct-mode SET,pin,us).
+   - Found bug: after a move the server snapshot returned the OLD position
+     (the new value was still in self.pending). The browser then snapped the slider and value back,
+     and the +/- buttons stepped from the stale value, so quick clicks were lost
+     and the torso ended off target.
+
+   Fix:
+   - twin_server.py sync(): positions now overlay pending requests
+     (positions=[self.pending.get(i, us) ...]).
+   - digital_twin/app.js: added lastRequest; +/- now step from the last pushed value
+     (stepBase(), valid 2 s), not from a slider an older poll may have reset.
+   - test_twin_server.py: added test_queued_torso_move_reports_requested_position.
+   - Tests: 62 passed (calibrator_motion, arm_desktop, twin_server, session_access, voice, voice_bridge).
+     node --check app.js OK.
+
+   Open item (needs user go-ahead, changes physical motion):
+   - Servo deadband (~8 us, about 1 deg) plus gear backlash/gravity can still give small
+     approach-direction differences. Proposed anti-backlash: overshoot ~1.5 deg within limits,
+     then return, so every torso move finishes from the same side. NOT implemented.
+
+3. Restarted the studio so the fix loads
+   - Stopped the old twin_server.py (PID 15956). All outputs went off.
+   - Relaunched; new server PID 8124, http://127.0.0.1:8765 returns 200.
+   - User must reconnect the Nano and re-enable the joints before moving.
+
+Files changed today: twin_server.py, digital_twin/app.js, test_twin_server.py, trace/trace.txt
+Not committed.

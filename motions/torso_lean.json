@@ -1,0 +1,10 @@
+{
+  "name": "torso_lean",
+  "description": "Small torso lean: command 90 home, 93 and 87, returning home. Command coordinates are not measured mechanical angles.",
+  "duration_ms": 8000,
+  "keys": [
+    {"at": 2000, "pose": {"lean": 93}},
+    {"at": 5000, "pose": {"lean": 87}},
+    {"at": 8000, "home": true}
+  ]
+}

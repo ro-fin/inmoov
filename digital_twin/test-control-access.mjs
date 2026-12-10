@@ -21,5 +21,5 @@ for(const flags of [{authorized:false},{online:false},{preview:true},{ready:fals
 assert.equal(handSignAccess({...signs,knownHome:false}).action,'home');
 assert.equal(handSignAccess({...signs,ready:false,busy:false}).action,'connect');
 assert.equal(handSignAccess({...signs,preview:true}).action,'robot');
-assert.match(handSignAccess({...signs,rightEnabled:true}).message,/D6–D9/);
+assert.match(handSignAccess({...signs,rightEnabled:true}).message,/Mega D26–D32/);
 console.log('PASS: hand signs become available only with connection, confirmed starting pose and idle channels; blocked states explain the next step.');

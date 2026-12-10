@@ -5,6 +5,16 @@ import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.j
 import {createExecutiveRoom} from './executive-room.js';
 
 // Scene, camera, lighting and viewport tools shared by the twin and the spares bay.
+// Backdrop for the studio stage: the sage page gradient (app.css --page), lighter at the top right.
+function sageBackdrop() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const ctx = c.getContext('2d'), g = ctx.createRadialGradient(210, 20, 0, 210, 20, 330);
+  g.addColorStop(0, '#6b7461'); g.addColorStop(.35, '#59634f'); g.addColorStop(.7, '#434e43'); g.addColorStop(1, '#353f36');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export class Stage {
   constructor(host) {
     this.host = host;
@@ -77,41 +87,41 @@ export class Stage {
     const g = this.studio = new THREE.Group();
     g.name = 'Studio stage';
     this.scene.add(g);
-    this.studioBackground = new THREE.Color(0xe9ecef);
+    this.studioBackground = sageBackdrop();               // Studio sage theme (app.css --page)
     this.scene.background = this.studioBackground;
-    this.scene.fog = new THREE.Fog(0xe9ecef, 7, 16);
+    this.scene.fog = new THREE.Fog(0x4a5547, 7, 16);
     new RGBELoader().loadAsync('./assets/interior/studio_small_03_1k.hdr').then(tex => {
       const pmrem = new THREE.PMREMGenerator(this.renderer);
       this.studioEnv = pmrem.fromEquirectangular(tex).texture;
       tex.dispose(); pmrem.dispose();
       if (this.mode === 'studio') { this.scene.environment = this.studioEnv; this.scene.environmentIntensity = .55; }
     }).catch(() => {});
-    const hemi = new THREE.HemisphereLight(0xffffff, 0xb9c0c7, .9);
+    const hemi = new THREE.HemisphereLight(0xfffaf0, 0x3a4636, 1.0);
     const key = new THREE.DirectionalLight(0xffffff, 2.2);
     key.position.set(1.4, 5, 3.2);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     Object.assign(key.shadow.camera, {left: -1.4, right: 1.4, top: 2.2, bottom: -.2, near: .5, far: 12});
     key.shadow.bias = -.0004; key.shadow.normalBias = .02;
-    const fill = new THREE.DirectionalLight(0xdfe8ff, .7); fill.position.set(-3, 2, 2);
+    const fill = new THREE.DirectionalLight(0xe8efe0, .8); fill.position.set(-3, 2, 2);
     const rim = new THREE.DirectionalLight(0xffffff, 1.1); rim.position.set(-1.5, 3, -3.5);
     g.add(hemi, key, key.target, fill, rim);
     // Soft round floor that fades into the backdrop, with a crisp contact shadow.
     const c = document.createElement('canvas'); c.width = c.height = 512;
     const ctx = c.getContext('2d'), grad = ctx.createRadialGradient(256, 256, 0, 256, 256, 256);
-    grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(.55, 'rgba(250,251,252,.9)'); grad.addColorStop(1, 'rgba(233,236,239,0)');
+    grad.addColorStop(0, 'rgba(98,108,92,1)'); grad.addColorStop(.55, 'rgba(78,88,74,.85)'); grad.addColorStop(1, 'rgba(74,85,71,0)');
     ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 512);
     const floorTex = new THREE.CanvasTexture(c); floorTex.colorSpace = THREE.SRGBColorSpace;
     const floor = new THREE.Mesh(new THREE.CircleGeometry(4.5, 96), new THREE.MeshBasicMaterial({map: floorTex, transparent: true, depthWrite: false}));
     floor.rotation.x = -Math.PI / 2;
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(2.2, 64), new THREE.ShadowMaterial({opacity: .2}));
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(2.2, 64), new THREE.ShadowMaterial({opacity: .45}));
     shadow.rotation.x = -Math.PI / 2; shadow.position.y = .001; shadow.receiveShadow = true;
     // Plinth ring marks the footprint.
-    const ring = new THREE.Mesh(new THREE.RingGeometry(.56, .565, 128), new THREE.MeshBasicMaterial({color: 0xc5ccd3, transparent: true, opacity: .8}));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.56, .565, 128), new THREE.MeshBasicMaterial({color: 0xd9b45a, transparent: true, opacity: .55}));
     ring.rotation.x = -Math.PI / 2; ring.position.y = .002;
     g.add(floor, shadow, ring);
     // 100 mm measurement grid, off by default.
-    this.grid = new THREE.GridHelper(3, 30, 0x8795a3, 0xb9c2cb);
+    this.grid = new THREE.GridHelper(3, 30, 0x8a9480, 0x67715f);
     this.grid.material.transparent = true; this.grid.material.opacity = .45;
     this.grid.position.y = .003; this.grid.visible = false;
     g.add(this.grid);
@@ -136,7 +146,7 @@ export class Stage {
       this.studio.visible = true;
       this.scene.background = this.studioBackground;
       this.scene.environment = this.studioEnv || null; this.scene.environmentIntensity = .55;
-      this.scene.fog = new THREE.Fog(0xe9ecef, 7, 16);
+      this.scene.fog = new THREE.Fog(0x4a5547, 7, 16);
       this.anchor.set(0, 0, 0);
     }
     this.mode = mode;
@@ -200,7 +210,7 @@ export class Stage {
   }
 
   // Dimension line between two world points with a label in millimetres.
-  dimension(a, b, text, color = 0x1f6f5c, dot = .006) {
+  dimension(a, b, text, color = 0xd9b45a, dot = .006) {
     const g = new THREE.Group();
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({color, depthTest: false, transparent: true}));
     line.renderOrder = 10;

@@ -1,0 +1,23 @@
+{
+ "name": "listen",
+ "description": "Listening: slight torso lean (93 deg, home 90; forward direction assumed) and brows raised toward Upper.",
+ "duration_ms": 5200,
+ "keys": [
+  {
+   "at": 800,
+   "pose": {
+    "lean": 93,
+    "browLeft": 0.65,
+    "browRight": 0.75
+   }
+  },
+  {
+   "at": 800,
+   "hold": 3200
+  },
+  {
+   "at": 5000,
+   "home": true
+  }
+ ]
+}

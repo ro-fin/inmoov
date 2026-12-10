@@ -1,0 +1,30 @@
+{
+ "name": "stop_sign",
+ "description": "Converted from standalone_motion/left_arm_safety.json stop_gesture (raw_pose, hold 3 s, rest 2 s): raw command -> us via standalone_motion/hi_loop.poses (pins 2-4: 500 + raw*2000/270; pin 5: home_joint.lift_value_to_pulse of the raw lift fraction), then us -> registry deg = (us-500)*270/2000 rounded to 0.1 (round-trips to the same us). Forward raised-arm Stop pose, hold 3 s, home, rest 2 s.",
+ "duration_ms": 8000,
+ "keys": [
+  {
+   "at": 1500,
+   "pose": {
+    "leftOmoplate": 140.0,
+    "leftRotate": 135.0,
+    "leftShoulder": 110.0,
+    "leftBicep": 120.0
+   },
+   "ease": "inout"
+  },
+  {
+   "at": 1500,
+   "hold": 3000
+  },
+  {
+   "at": 6000,
+   "home": true,
+   "ease": "inout"
+  },
+  {
+   "at": 6000,
+   "hold": 2000
+  }
+ ]
+}

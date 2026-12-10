@@ -15,3 +15,21 @@ studio-error.log
 # Playwright / dev output
 digital_twin/test-results/
 digital_twin/playwright-report/
+
+# Voice stack: recreate with SETUP_VOICE.ps1
+.venv-voice/
+models/
+.eval-tmp/
+
+# Hands controller (hands/): its own MediaPipe venv, per-user settings, upstream clone kept for reference
+hands/.venv/
+hands/.mplconfig/
+hands/controller_settings.json
+hands/gesture-controller-camera/
+hands/arduino_build*/
+
+# Generated whole-robot registry (robot_registry.py); rebuilt from the calibration sources
+robot_joints.json
+
+# Per-site robot settings (head laptop address + token)
+robot_config.json

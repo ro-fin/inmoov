@@ -1,0 +1,32 @@
+{
+ "name": "fist",
+ "description": "Both hands close to a fist (fingers 150, thumbs 55 closure, inside travel), hold 1.5 s, open again.",
+ "duration_ms": 4400,
+ "keys": [
+  {
+   "at": 1300,
+   "pose": {
+    "rightThumb": 55,
+    "rightIndex": 150,
+    "rightMajeure": 150,
+    "rightRingFinger": 150,
+    "rightPinky": 150,
+    "leftThumb": 55,
+    "leftIndex": 150,
+    "leftMajeure": 150,
+    "leftRingFinger": 150,
+    "leftPinky": 150
+   },
+   "ease": "linear"
+  },
+  {
+   "at": 1300,
+   "hold": 1500
+  },
+  {
+   "at": 4200,
+   "home": true,
+   "ease": "linear"
+  }
+ ]
+}

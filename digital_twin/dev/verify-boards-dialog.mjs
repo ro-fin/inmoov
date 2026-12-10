@@ -1,0 +1,25 @@
+// One Mega connection with body, fingers, and PCA status (test Studio on :8799; opens no serial port).
+import {chromium} from '@playwright/test';
+const browser = await chromium.launch({headless: true, executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', args: ['--enable-unsafe-swiftshader']});
+const page = await browser.newPage({viewport: {width: 1600, height: 1000}});
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+let failed = 0;
+const check = (label, ok, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + label + (extra ? `  [${extra}]` : '')); if (!ok) failed++; };
+await page.goto('http://127.0.0.1:8799/');
+await page.waitForFunction(() => window.studioDebug?.ready, null, {timeout: 60000});
+await page.waitForTimeout(1500);
+check('header offers one Mega connection', (await page.textContent('#connectBtn')).includes('Mega'), await page.textContent('#connectBtn'));
+await page.click('#connectBtn');
+await page.waitForSelector('#connectDialog[open]');
+await page.waitForTimeout(800);
+const rows = await page.locator('.board-row b').allTextContents();
+check('Mega is the only USB connection', rows.join('|') === 'Head PCA9685|Mega 2560 controller|Fingers', rows.join(' | '));
+check('Mega port list is present', await page.locator('#portSelect option').count() > 0);
+check('head and fingers are status only', await page.locator('#headConnect:visible, #fingersConnect:visible').count() === 0);
+check('only one visible Connect button', await page.locator('#connectNow:visible').count() === 1);
+await page.screenshot({path: process.argv[2] + '/boards_dialog.png'});
+check('no page errors', errors.length === 0, errors.join(' | '));
+await browser.close();
+console.log(failed ? `${failed} failed` : 'all passed');
+process.exit(failed ? 1 : 0);

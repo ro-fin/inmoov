@@ -1,0 +1,56 @@
+{
+ "name": "wave_right",
+ "description": "Right arm raise with bent elbow and two waves on rightRotate (125..145). Raise pose = mirror of hi.json pose A (270 - left deg) inside the mirrored right-arm calibration; fingers open. Verify on the robot before enabling the right arm.",
+ "duration_ms": 6300,
+ "keys": [
+  {
+   "at": 1500,
+   "pose": {
+    "rightOmoplate": 135,
+    "rightShoulder": 155,
+    "rightBicep": 150,
+    "rightRotate": 135,
+    "rightThumb": 0,
+    "rightIndex": 0,
+    "rightMajeure": 0,
+    "rightRingFinger": 0,
+    "rightPinky": 0,
+    "rightWrist": 80
+   }
+  },
+  {
+   "at": 2100,
+   "pose": {
+    "rightRotate": 125
+   }
+  },
+  {
+   "at": 2700,
+   "pose": {
+    "rightRotate": 145
+   }
+  },
+  {
+   "at": 3300,
+   "pose": {
+    "rightRotate": 125
+   }
+  },
+  {
+   "at": 3900,
+   "pose": {
+    "rightRotate": 145
+   }
+  },
+  {
+   "at": 4500,
+   "pose": {
+    "rightRotate": 135
+   }
+  },
+  {
+   "at": 6000,
+   "home": true
+  }
+ ]
+}

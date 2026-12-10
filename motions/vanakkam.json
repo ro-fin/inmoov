@@ -1,0 +1,57 @@
+{
+ "name": "vanakkam",
+ "description": "Palms together: both arms forward with elbows bent, fingers open, wrists home, eyes neutral, slight nod on neck D12 (skipped if absent). Left arm inside the locked tested ranges; right arm = mirror of the left pose (270 - left deg), matching the mirrored right-arm calibration: verify on the robot before enabling the right arm.",
+ "duration_ms": 6600,
+ "keys": [
+  {
+   "at": 1800,
+   "pose": {
+    "leftOmoplate": 145,
+    "leftRotate": 150,
+    "leftShoulder": 115,
+    "leftBicep": 100,
+    "rightOmoplate": 125,
+    "rightRotate": 120,
+    "rightShoulder": 155,
+    "rightBicep": 170,
+    "rightThumb": 0,
+    "rightIndex": 0,
+    "rightMajeure": 0,
+    "rightRingFinger": 0,
+    "rightPinky": 0,
+    "leftThumb": 0,
+    "leftIndex": 0,
+    "leftMajeure": 0,
+    "leftRingFinger": 0,
+    "leftPinky": 0,
+    "rightWrist": 80,
+    "leftWrist": 80,
+    "neck": 90,
+    "eyeLeftX": 0.422,
+    "eyeLeftY": 0.5,
+    "eyeRightX": 0.464,
+    "eyeRightY": 0.486
+   }
+  },
+  {
+   "at": 2400,
+   "pose": {
+    "neck": 80
+   }
+  },
+  {
+   "at": 3000,
+   "pose": {
+    "neck": 90
+   }
+  },
+  {
+   "at": 3000,
+   "hold": 1500
+  },
+  {
+   "at": 6300,
+   "home": true
+  }
+ ]
+}
